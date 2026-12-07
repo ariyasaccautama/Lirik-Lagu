@@ -182,6 +182,37 @@
   .t-br2  { color: #c084fc; text-shadow: 0 0 10px rgba(192,132,252,0.82), 0 0 22px rgba(168,85,247,0.48); }
   .t-br3  { color: #38bdf8; text-shadow: 0 0 10px rgba(56,189,248,0.82), 0 0 22px rgba(14,165,233,0.48); }
   .t-punc { color: #a78bfa; text-shadow: 0 0 8px rgba(167,139,250,0.7); }
+  .t-cmt  { color: #64748b; font-style: italic; text-shadow: 0 0 10px rgba(100,116,139,0.45); }
+  .t-author { color: #5eead4; font-style: italic; font-weight: 600; text-shadow: 0 0 12px rgba(94,234,212,0.78), 0 0 28px rgba(20,184,166,0.42); }
+
+  /* Subtle persistent author watermark (safe-zone bottom center) */
+  #author-watermark {
+    position: absolute;
+    bottom: 156px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 75;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 20px;
+    border-radius: 999px;
+    background: rgba(6, 10, 20, 0.55);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 21px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: rgba(226, 232, 240, 0.85);
+    text-shadow: 0 0 14px rgba(94, 234, 212, 0.45);
+    pointer-events: none;
+    opacity: 0.42;
+  }
+  #author-watermark .wm-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #5eead4;
+    box-shadow: 0 0 10px rgba(94, 234, 212, 0.9);
+  }
 
   .br-box { display: inline-block; border: 1px solid rgba(226,232,240,0.32); background: rgba(255,255,255,0.045); border-radius: 4px; line-height: 46px; padding: 0 1px; margin: 0 -1px; }
   .word-sel { display: inline-block; border: 1.5px solid rgba(96,165,250,0.72); background: rgba(59,130,246,0.18); border-radius: 5px; line-height: 48px; padding: 0 3px; margin: 0 -3px; box-shadow: 0 0 16px rgba(59,130,246,0.32); }
@@ -316,6 +347,7 @@
   <div id="ambient-glow"></div>
   <div id="oled-grid"></div>
   <div id="vignette"></div>
+  <div id="author-watermark"><span class="wm-dot"></span><span id="wm-text">@jerita.ria</span></div>
   <div id="fade-overlay"></div>
 </div>
 
@@ -330,6 +362,7 @@ let lineEls = [];
 let termLineEls = [];
 let acItemEls = [];
 let acLineIndex = -1;
+let authorOffset = 0;
 
 (function measureCharWidth() {
   const probe = document.createElement('span');
@@ -354,6 +387,8 @@ function hexToRgba(hex, a) {
 window.loadSong = function(config) {
   SONG = config;
   window.TOTAL_DURATION = config.duration;
+  const author = config.author || '@jerita.ria';
+  authorOffset = author ? 1 : 0;
 
   // Theme vars
   const th = config.theme || {};
@@ -366,8 +401,8 @@ window.loadSong = function(config) {
   if (th.acSelBg) root.setProperty('--ac-sel-bg', th.acSelBg);
   if (th.acSelBorder) root.setProperty('--ac-sel-border', th.acSelBorder);
 
-  // Chrome text
-  document.getElementById('ui-titlebar').textContent = config.ui.titlebar;
+  // Chrome text + author watermark
+  document.getElementById('ui-titlebar').textContent = `${config.ui.titlebar}  ·  ${author}`;
   document.getElementById('ui-tab1').textContent = config.ui.fileName;
   document.getElementById('ui-tab2').textContent = config.ui.secondTab;
   if (th.secondTabBadgeColor) {
@@ -376,9 +411,14 @@ window.loadSong = function(config) {
   document.getElementById('ui-bc-proj').textContent = config.ui.breadcrumbProject;
   document.getElementById('ui-bc-file').textContent = config.ui.fileName;
   document.getElementById('ui-bc-fn').textContent = config.ui.functionName;
+  document.getElementById('wm-text').textContent = author;
 
-  // Lines
-  LINES = config.lines.map((l, idx) => {
+  // Prepend Line 01: // @author @jerita.ria
+  const rawLines = author
+    ? [{ preExisting: true, isAuthorHeader: true, caretColor: '#5eead4', tokens: [['// @author ', 't-cmt'], [author, 't-author']] }, ...config.lines]
+    : [...config.lines];
+
+  LINES = rawLines.map((l, idx) => {
     const tokens = l.tokens || [];
     const segments = l.segments || [];
     return {
@@ -499,8 +539,8 @@ function buildLineHtml(line, charCount, t, isActive) {
 }
 
 function getActiveLineIndex(t) {
-  let active = 1;
-  for (let i = 1; i < LINES.length; i++) {
+  let active = 1 + authorOffset;
+  for (let i = 1 + authorOffset; i < LINES.length; i++) {
     if (!LINES[i].blank && t >= LINES[i].startTime - 0.14) active = i;
   }
   return active;
@@ -539,14 +579,14 @@ function getSmoothedCameraState(t) {
   const currCaret = getRawCaretPos(t);
   const vx = (currCaret.activeIdx === prevCaret.activeIdx) ? Math.max(0, (currCaret.x - prevCaret.x) / 0.04) : 0;
 
-  const introBlend = easeInOutCubic(t / 1.45);
-  let scale = lerp(1.02, 1.44, introBlend) + Math.sin(t * 0.80) * 0.055;
+  // Opening slightly wider for 1.8s so // @author @jerita.ria + tabs + Line 02 shine crisply!
+  const introBlend = easeInOutCubic(t / 1.85);
+  let scale = lerp(0.96, 1.44, introBlend) + Math.sin(t * 0.80) * 0.055;
 
   const camCfg = SONG.camera || {};
   for (const [a, b, amp] of (camCfg.pushIns || [])) {
     scale += smoothstep(a - 0.45, a + 0.35, t) * (1 - smoothstep(b - 0.25, b + 0.6, t)) * amp;
   }
-  // Auto pill pull-backs
   for (const l of LINES) {
     if (l.pill) {
       const a = l.pill.showAt - 0.15, b = l.pill.showAt + 0.65;
@@ -561,7 +601,7 @@ function getSmoothedCameraState(t) {
   let rotY = 8.4 + Math.cos(t * 0.37) * 2.5;
   let rotZ = 3.7 + Math.sin(t * 0.30 + 0.6) * 1.1;
 
-  camY += (1 - introBlend) * (-95);
+  camY += (1 - introBlend) * (-130);
   camX += (1 - introBlend) * (95);
 
   const outroStart = camCfg.outroStart ?? (SONG.duration - 4.2);
@@ -569,7 +609,7 @@ function getSmoothedCameraState(t) {
   if (outro > 0) {
     scale = lerp(scale, camCfg.outroScale ?? 0.90, outro);
     const targetOutroX = camCfg.outroX ?? 480;
-    const outroRow = camCfg.outroRow ?? (LINES.length - 1);
+    const outroRow = (camCfg.outroRow ?? (LINES.length - 1 - authorOffset)) + authorOffset;
     const targetOutroY = 54 + 62 + 46 + CODE_TOP_PAD + outroRow * LINE_H;
     camX = lerp(camX, targetOutroX, outro);
     camY = lerp(camY, targetOutroY, outro);
@@ -589,11 +629,17 @@ const caretTrailEl = document.getElementById('caret-trail');
 const caretReflectEl = document.getElementById('caret-reflect');
 const autocompleteEl = document.getElementById('autocomplete');
 const ambientGlowEl = document.getElementById('ambient-glow');
+const watermarkEl = document.getElementById('author-watermark');
 const fadeOverlayEl = document.getElementById('fade-overlay');
 
 window.renderFrame = function(t) {
   const activeIdx = getActiveLineIndex(t);
   const state = getSmoothedCameraState(t);
+
+  // Watermark brighter in opening 2.5s & outro, subtle throughout middle
+  const wmIntro = 1 - smoothstep(1.8, 3.4, t);
+  const wmOpacity = lerp(0.38, 0.80, Math.max(wmIntro, state.outro * 0.75));
+  watermarkEl.style.opacity = wmOpacity.toFixed(3);
 
   let activeLineHtml = '';
   for (let i = 0; i < LINES.length; i++) {
@@ -611,12 +657,19 @@ window.renderFrame = function(t) {
 
     const dist = Math.abs(i - activeIdx);
     const dofStrength = 1 - state.outro * 0.78;
+    // Keep // @author @jerita.ria razor-sharp during opening 2.2s!
+    const authorClarity = (line.isAuthorHeader) ? (1 - smoothstep(1.4, 2.6, t)) : 0;
     let blurPx = 0, lineOpacity = 1.0;
     if (dist === 0) { blurPx = 0; lineOpacity = 1.0; }
     else if (dist === 1) { blurPx = 0.65 * dofStrength; lineOpacity = lerp(0.90, 0.78, dofStrength); }
     else if (dist === 2) { blurPx = 1.65 * dofStrength; lineOpacity = lerp(0.80, 0.56, dofStrength); }
     else if (dist <= 7) { blurPx = Math.min(4.2, (1.65 + (dist - 2) * 0.72)) * dofStrength; lineOpacity = Math.max(0.24, lerp(0.72, 0.44 - (dist - 2) * 0.055, dofStrength)); }
     else { blurPx = 0; lineOpacity = state.outro > 0.1 ? 0.56 : 0.18; }
+
+    if (authorClarity > 0) {
+      blurPx *= (1 - authorClarity);
+      lineOpacity = lerp(lineOpacity, 0.96, authorClarity);
+    }
 
     el.num.style.opacity = (!line.preExisting && !line.blank && !prog.started) ? ((i <= activeIdx + 2) ? '0.28' : '0.10') : '1';
     el.row.style.filter = blurPx > 0.1 ? `blur(${blurPx.toFixed(1)}px)` : 'none';

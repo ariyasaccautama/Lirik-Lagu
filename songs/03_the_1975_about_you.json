@@ -1,0 +1,188 @@
+{
+  "author": "@jerita.ria",
+  "artist": "THE 1975",
+  "title": "About You",
+  "audioStart": "00:48.50",
+  "duration": 57.5,
+  "output": {
+    "driveFolder": "03. The 1975 - About You",
+    "videoFile": "The_1975_About_You_Code_Lyric.mp4",
+    "thumbnailFile": "Thumbnail_The_1975_About_You.png"
+  },
+  "theme": {
+    "tabAccent": "linear-gradient(90deg, #94a3b8, #c084fc, #fb7185)",
+    "tabGlow": "rgba(192, 132, 252, 0.85)",
+    "secondTabBadgeColor": "#475569",
+    "bcColor": "#cbd5e1",
+    "bcGlow": "rgba(203, 213, 225, 0.72)",
+    "termAccent": "#c084fc",
+    "acSelBg": "rgba(109, 40, 217, 0.44)",
+    "acSelBorder": "#c084fc"
+  },
+  "ui": {
+    "titlebar": "aboutYou.ts — THE 1975 · ABOUT YOU",
+    "fileName": "aboutYou.ts",
+    "secondTab": "being_funny_in_a_foreign_language.ts",
+    "breadcrumbProject": "THE 1975 — ABOUT YOU",
+    "functionName": "aboutYou"
+  },
+  "camera": {
+    "outroStart": 53.35,
+    "outroScale": 0.90,
+    "outroX": 480,
+    "outroRow": 13.5,
+    "pushIns": [
+      [1.2, 4.8, 0.20],
+      [9.2, 14.5, 0.22],
+      [16.8, 25.0, 0.24],
+      [35.8, 40.2, 0.24],
+      [40.8, 45.2, 0.24],
+      [45.8, 52.5, 0.26]
+    ],
+    "pullBacks": [
+      [20.2, 25.6, -0.26],
+      [51.4, 53.2, -0.32]
+    ]
+  },
+  "terminal": {
+    "user": "the-1975",
+    "path": "~/about-you",
+    "logs": [
+      { "t": 0.4, "level": "info", "text": "@author @jerita.ria — session started" },
+      { "t": 2.6, "level": "cyan", "badge": "info", "text": "place.resolve() -> somewhere i go" },
+      { "t": 12.1, "level": "warn", "text": "remember(yourFace) — memory still pinned" },
+      { "t": 20.1, "level": "info", "text": "we.getMarried({ where: \"in our heads\" })" },
+      { "t": 32.6, "level": "warn", "text": "recall(howWeMet) — replaying..." },
+      { "t": 51.5, "level": "err", "badge": "●", "text": "forgotten(\"about you\") === false" }
+    ]
+  },
+  "thumbnail": {
+    "accentGrad": "linear-gradient(90deg, #e2e8f0, #c084fc, #fb7185)",
+    "accentGlow": "rgba(192, 132, 252, 0.58)",
+    "cursorColor": "#c084fc",
+    "artistColor": "#cbd5e1",
+    "titleHtml": "ABOUT YOU",
+    "titleSize": "116px",
+    "titleShadow": "0 0 32px rgba(203, 213, 225, 0.40), 0 0 85px rgba(192, 132, 252, 0.35)",
+    "subtitle": "\"DO YOU THINK I HAVE FORGOTTEN?\"",
+    "orbTop": "radial-gradient(ellipse 68% 26% at 50% 24%, rgba(203, 213, 225, 0.20) 0%, rgba(192, 132, 252, 0.12) 44%, rgba(0, 0, 0, 0) 78%)",
+    "orbMid": "radial-gradient(ellipse 78% 30% at 50% 56%, rgba(244, 63, 94, 0.17) 0%, rgba(168, 85, 247, 0.10) 44%, rgba(0, 0, 0, 0) 80%)",
+    "termStatus": "forgotten(\"about you\") === false",
+    "subMeta": "LYRIC.TS  •  00:48",
+    "previewLines": [9, 11, 12, 13, 14],
+    "heroLine": 13,
+    "heroPill": "💔 result: never"
+  },
+  "lines": [
+    {
+      "preExisting": true, "caretColor": "#cbd5e1",
+      "tokens": [["export ", "t-kw"], ["async ", "t-kw"], ["function ", "t-kw"], ["aboutYou", "t-fn"], ["()", "t-br1"], [" {", "t-br1"]]
+    },
+    {
+      "caretColor": "#38bdf8",
+      "tokens": [["  ", ""], ["const ", "t-kw"], ["place", "t-var"], [" = ", "t-punc"], ["i", "t-amber"], [".", "t-punc"], ["know", "t-fn"], ["(", "t-br1"], ["\"a place\"", "t-str"], [")", "t-br1", "br-match"], [";", "t-punc"]],
+      "segments": [
+        { "from": 0, "to": 2, "t0": 0.25, "t1": 0.29 },
+        { "from": 2, "to": 23, "t0": 0.35, "t1": 1.35 },
+        { "from": 23, "to": 34, "t0": 1.40, "t1": 2.55 }
+      ],
+      "pill": { "text": "🌫 memory: cached", "cls": "ice", "showAt": 2.65 }
+    },
+    {
+      "caretColor": "#c084fc",
+      "tokens": [["  ", ""], ["it", "t-var"], [".", "t-punc"], ["is", "t-fn"], ["(", "t-br1"], ["somewhere", "t-prop"], [".", "t-punc"], ["iGo", "t-amber"], [")", "t-br1", "br-match"]],
+      "segments": [
+        { "from": 0, "to": 2, "t0": 5.92, "t1": 5.96 },
+        { "from": 2, "to": 22, "t0": 6.02, "t1": 8.45 }
+      ]
+    },
+    {
+      "caretColor": "#fb7185",
+      "tokens": [["    ", ""], [".", "t-punc"], ["when", "t-kw"], ["(", "t-br2"], ["i", "t-amber"], [".", "t-punc"], ["needTo", "t-fn"], ["(", "t-br1"], ["remember", "t-emo"], ["(", "t-br3"], ["yourFace", "t-prop", "squiggly"], [")", "t-br3"], [")", "t-br1"], [")", "t-br2", "br-match"], [";", "t-punc"]],
+      "segments": [
+        { "from": 0, "to": 4, "t0": 8.55, "t1": 8.59 },
+        { "from": 4, "to": 21, "t0": 8.65, "t1": 10.10 },
+        { "from": 21, "to": 40, "t0": 10.18, "t1": 12.15 }
+      ],
+      "pill": { "text": "warn: memory still vivid", "cls": "warn", "showAt": 12.20 }
+    },
+    { "blank": true },
+    {
+      "caretColor": "#facc15",
+      "tokens": [["  ", ""], ["we", "t-var"], [".", "t-punc"], ["getMarried", "t-fn"], ["()", "t-br1"]],
+      "segments": [
+        { "from": 0, "to": 2, "t0": 15.56, "t1": 15.60 },
+        { "from": 2, "to": 17, "t0": 15.66, "t1": 17.85 }
+      ]
+    },
+    {
+      "caretColor": "#c084fc",
+      "tokens": [["    ", ""], [".", "t-punc"], ["in", "t-kw"], ["(", "t-br2"], ["ourHeads", "t-emo", "word-sel"], [")", "t-br2", "br-match"], [";", "t-punc"]],
+      "segments": [
+        { "from": 0, "to": 4, "t0": 17.95, "t1": 17.99 },
+        { "from": 4, "to": 18, "t0": 18.05, "t1": 20.05 }
+      ],
+      "pill": { "text": "💍 imaginary: true", "cls": "violet", "showAt": 20.15 }
+    },
+    {
+      "caretColor": "#34d399",
+      "tokens": [["  ", ""], ["something", "t-var"], [".", "t-punc"], ["toDo", "t-fn"], ["()", "t-br1"]],
+      "segments": [
+        { "from": 0, "to": 2, "t0": 26.16, "t1": 26.20 },
+        { "from": 2, "to": 18, "t0": 26.27, "t1": 28.55 }
+      ]
+    },
+    {
+      "caretColor": "#38bdf8",
+      "tokens": [["    ", ""], [".", "t-punc"], ["while", "t-kw"], ["(", "t-br2"], ["we", "t-var"], [".", "t-punc"], ["tryToRecall", "t-fn"], ["(", "t-br1"], ["\"how we met\"", "t-str"], [")", "t-br1"], [")", "t-br2", "br-match"], [";", "t-punc"]],
+      "segments": [
+        { "from": 0, "to": 4, "t0": 28.65, "t1": 28.69 },
+        { "from": 4, "to": 26, "t0": 28.75, "t1": 30.45 },
+        { "from": 26, "to": 41, "t0": 30.72, "t1": 32.65 }
+      ],
+      "autocomplete": {
+        "col": 26, "showAt": 30.38, "hideAt": 32.45,
+        "items": [
+          { "icon": "\"\"", "color": "gold", "label": "\"how we met\"", "type": "MemoryRef" },
+          { "icon": "\"\"", "color": "pink", "label": "\"your voice\"", "type": "MemoryRef" },
+          { "icon": "\"\"", "color": "cyan", "label": "\"that night\"", "type": "MemoryRef" }
+        ],
+        "selectStages": [{ "t": 30.38, "idx": 2 }, { "t": 30.70, "idx": 0 }]
+      }
+    },
+    { "blank": true },
+    {
+      "caretColor": "#fb7185",
+      "tokens": [["  ", ""], ["doYou", "t-var"], [".", "t-punc"], ["think", "t-fn"], ["(", "t-br1"], ["iHave", "t-amber"], [".", "t-punc"], ["forgotten", "t-emo"], [")", "t-br1", "br-match"], [";", "t-punc"]],
+      "segments": [
+        { "from": 0, "to": 2, "t0": 35.62, "t1": 35.66 },
+        { "from": 2, "to": 14, "t0": 35.71, "t1": 36.85 },
+        { "from": 14, "to": 31, "t0": 36.95, "t1": 38.70 }
+      ]
+    },
+    {
+      "caretColor": "#facc15",
+      "tokens": [["  ", ""], ["doYou", "t-var"], [".", "t-punc"], ["think", "t-fn"], ["(", "t-br2"], ["iHave", "t-amber"], [".", "t-punc"], ["forgotten", "t-emo"], [")", "t-br2", "br-match"], [";", "t-punc"]],
+      "segments": [
+        { "from": 0, "to": 2, "t0": 40.62, "t1": 40.66 },
+        { "from": 2, "to": 14, "t0": 40.72, "t1": 41.85 },
+        { "from": 14, "to": 31, "t0": 41.95, "t1": 43.70 }
+      ]
+    },
+    {
+      "caretColor": "#fb7185",
+      "tokens": [["  ", ""], ["return ", "t-kw"], ["doYou", "t-var"], [".", "t-punc"], ["think", "t-fn"], ["(", "t-br1"], ["iHave", "t-amber"], [".", "t-punc"], ["forgotten", "t-emo"], ["(", "t-br2"], ["\"about you\"", "t-str", "word-sel"], [")", "t-br2"], [")", "t-br1", "br-match"], [";", "t-punc"]],
+      "segments": [
+        { "from": 0, "to": 2, "t0": 45.52, "t1": 45.56 },
+        { "from": 2, "to": 36, "t0": 45.62, "t1": 48.65 },
+        { "from": 36, "to": 51, "t0": 49.00, "t1": 51.35 }
+      ],
+      "pill": { "text": "💔 result: never", "cls": "rose", "showAt": 51.40 }
+    },
+    {
+      "caretColor": "#f8fafc",
+      "tokens": [["}", "t-br1"]],
+      "segments": [{ "from": 0, "to": 1, "t0": 53.15, "t1": 53.40 }]
+    }
+  ]
+}

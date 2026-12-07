@@ -174,7 +174,8 @@ window.loadSong = function(config) {
   document.getElementById('orb-top').style.background = tb.orbTop || 'radial-gradient(ellipse 68% 26% at 50% 24%, rgba(56,189,248,0.22) 0%, rgba(168,85,247,0.08) 42%, rgba(0,0,0,0) 78%)';
   document.getElementById('orb-mid').style.background = tb.orbMid || 'radial-gradient(ellipse 78% 30% at 50% 56%, rgba(244,63,94,0.18) 0%, rgba(168,85,247,0.07) 44%, rgba(0,0,0,0) 80%)';
 
-  document.getElementById('chip-file').textContent = config.ui.fileName;
+  const author = config.author || '@jerita.ria';
+  document.getElementById('chip-file').textContent = `${config.ui.fileName}  ·  ${author}`;
   document.getElementById('tab-file').textContent = config.ui.fileName;
 
   const artistEl = document.getElementById('artist-name');
@@ -192,13 +193,18 @@ window.loadSong = function(config) {
     `<span style="color:${th.bcColor || '#a855f7'};font-weight:600;text-shadow:0 0 12px ${th.bcGlow || 'rgba(168,85,247,0.75)'}">${escapeHtml(config.ui.breadcrumbProject)}</span> &gt; src &gt; ${escapeHtml(config.ui.fileName)} &gt; <span style="color:#fbbf24">fn</span> <span style="color:#fb7185">${escapeHtml(config.ui.functionName)}</span>`;
 
   document.getElementById('term-status').textContent = tb.termStatus || '';
-  document.getElementById('sub-meta').textContent = tb.subMeta || 'LYRIC.TS';
+  document.getElementById('sub-meta').textContent = `${author}  •  ${tb.subMeta || 'LYRIC.TS'}`;
 
   // Auto-build hero code lines directly from config.lines using tb.previewLineIndices (1-indexed!)
   const codeEl = document.getElementById('ed-code');
   codeEl.innerHTML = '';
   const indices = tb.previewLines || [];
   const heroLineNum = tb.heroLine;
+
+  // Auto-scale code font size if hero line is long so cursor + pill never clip
+  const heroObj = config.lines[heroLineNum - 1];
+  const heroLen = heroObj ? (heroObj.tokens || []).map(t => t[0]).join('').length + (tb.heroPill ? tb.heroPill.length + 4 : 0) : 30;
+  codeEl.style.fontSize = heroLen > 54 ? '25px' : heroLen > 42 ? '30px' : '35px';
 
   for (const ln of indices) {
     const lineObj = config.lines[ln - 1];

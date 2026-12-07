@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
-Universal 1-command renderer & Google Drive uploader for Lirik-Lagu.
+Universal 1-command renderer, audio muxer, and Google Drive uploader for Lirik-Lagu.
 
 Examples:
-  python3 engine/render_all.py songs/02_lany_xxl.json --preview
-  python3 engine/render_all.py songs/02_lany_xxl.json --thumb-only
-  python3 engine/render_all.py songs/02_lany_xxl.json --upload
+  python3 engine/render_all.py songs/03_the_1975_about_you.json --preview
+  python3 engine/render_all.py songs/03_the_1975_about_you.json --upload
+  python3 engine/render_all.py songs/03_the_1975_about_you.json --audio /path/to/about_you.mp3 --upload
+  python3 engine/render_all.py songs/03_the_1975_about_you.json --remux-audio /path/to/about_you.mp3 --upload
 """
 import argparse
 import base64
@@ -28,6 +29,17 @@ OUTPUT_FIX_FOLDER_ID = "11fcoRGcyJ0dCMhQ71rOl1_YJnIzKQRxJ"
 FPS = 30
 WIDTH = 1080
 HEIGHT = 1920
+
+
+def parse_timestamp(ts_str):
+    """Parse 'MM:SS.ms' or float seconds into float seconds."""
+    if ts_str is None:
+        return 0.0
+    s = str(ts_str).strip()
+    if ":" in s:
+        parts = s.split(":")
+        return float(parts[0]) * 60.0 + float(parts[1])
+    return float(s)
 
 
 def synthesize_keyboard_audio(events, pill_times, wav_path, duration, sr=44100):
@@ -78,6 +90,29 @@ def synthesize_keyboard_audio(events, pill_times, wav_path, duration, sr=44100):
         wf.writeframes(pcm)
 
 
+def build_final_audio(song_audio_path, audio_start_sec, kb_wav_path, duration, out_m4a, kb_mix=0.14):
+    """Trim song audio at audio_start_sec with smooth fade-in/out and blend subtle keyboard clicks."""
+    fade_out_start = max(0.0, duration - 1.8)
+    if song_audio_path:
+        fc = (
+            f"[0:a]atrim=start={audio_start_sec:.3f}:duration={duration:.3f},asetpts=PTS-STARTPTS,"
+            f"afade=t=in:st=0:d=0.35,afade=t=out:st={fade_out_start:.3f}:d=1.8,volume=0.95[song];"
+            f"[1:a]volume={kb_mix:.2f}[kb];"
+            f"[song][kb]amix=inputs=2:duration=first:normalize=0[out]"
+        )
+        subprocess.run([
+            "ffmpeg", "-y", "-loglevel", "error",
+            "-i", song_audio_path, "-i", kb_wav_path,
+            "-filter_complex", fc, "-map", "[out]",
+            "-c:a", "aac", "-b:a", "192k", out_m4a,
+        ], check=True)
+    else:
+        subprocess.run([
+            "ffmpeg", "-y", "-loglevel", "error",
+            "-i", kb_wav_path, "-c:a", "aac", "-b:a", "192k", out_m4a,
+        ], check=True)
+
+
 def render_thumbnail(config, out_png):
     os.makedirs(os.path.dirname(out_png), exist_ok=True)
     with sync_playwright() as p:
@@ -94,7 +129,7 @@ def render_thumbnail(config, out_png):
 def render_preview(config, out_dir):
     os.makedirs(out_dir, exist_ok=True)
     dur = float(config["duration"])
-    sample_times = [round(dur * f, 2) for f in (0.06, 0.32, 0.62, 0.94)]
+    sample_times = [round(dur * f, 2) for f in (0.025, 0.30, 0.62, 0.94)]
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True, args=["--no-sandbox", "--disable-gpu-sandbox"])
         page = browser.new_page(viewport={"width": WIDTH, "height": HEIGHT}, device_scale_factor=1)
@@ -153,7 +188,7 @@ def render_worker(args):
     return part_path
 
 
-def render_video(config, out_mp4, workers=2):
+def render_video(config, out_mp4, workers=2, song_audio=None, audio_start=None, kb_mix=0.14):
     os.makedirs(os.path.dirname(out_mp4), exist_ok=True)
     t_all = time.time()
     duration = float(config["duration"])
@@ -168,9 +203,12 @@ def render_video(config, out_mp4, workers=2):
         pill_times = page.evaluate("window.getPillTimes()")
         browser.close()
 
-    wav_path = "/tmp/lirik_lagu_audio.wav"
+    wav_path = "/tmp/lirik_lagu_kb.wav"
+    m4a_path = "/tmp/lirik_lagu_mix.m4a"
     synthesize_keyboard_audio(events, pill_times, wav_path, duration=duration)
-    print(f"[AUDIO] {len(events)} keystrokes + {len(pill_times)} chimes ({duration}s)", flush=True)
+    start_sec = parse_timestamp(audio_start if audio_start is not None else config.get("audioStart", 0.0))
+    build_final_audio(song_audio, start_sec, wav_path, duration, m4a_path, kb_mix=kb_mix)
+    print(f"[AUDIO] {len(events)} keystrokes + {len(pill_times)} chimes (song={bool(song_audio)}, start={start_sec:.2f}s)", flush=True)
 
     chunk = total_frames // workers
     tasks, parts = [], []
@@ -192,26 +230,45 @@ def render_video(config, out_mp4, workers=2):
     subprocess.run([
         "ffmpeg", "-y", "-loglevel", "error",
         "-f", "concat", "-safe", "0", "-i", concat_txt,
-        "-i", wav_path,
-        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+        "-i", m4a_path,
+        "-c:v", "copy", "-c:a", "copy",
         "-shortest", "-movflags", "+faststart", out_mp4,
     ], check=True)
     mb = os.path.getsize(out_mp4) / (1024 * 1024)
     print(f"[VIDEO] Saved {out_mp4} ({mb:.2f} MB) in {time.time() - t_all:.1f}s", flush=True)
 
 
+def remux_audio_only(config, existing_mp4, song_audio, audio_start=None, kb_mix=0.14):
+    """Instant 1-second audio swap onto an already-rendered MP4 without re-rendering frames."""
+    duration = float(config["duration"])
+    start_sec = parse_timestamp(audio_start if audio_start is not None else config.get("audioStart", 0.0))
+    kb_wav = "/tmp/lirik_lagu_remux_kb.wav"
+    m4a_path = "/tmp/lirik_lagu_remux_mix.m4a"
+    tmp_out = existing_mp4 + ".remux.mp4"
+
+    # Extract existing keyboard audio track from existing_mp4
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", existing_mp4, "-vn", "-ac", "1", "-ar", "44100", kb_wav], check=True)
+    build_final_audio(song_audio, start_sec, kb_wav, duration, m4a_path, kb_mix=kb_mix)
+    subprocess.run([
+        "ffmpeg", "-y", "-loglevel", "error",
+        "-i", existing_mp4, "-i", m4a_path,
+        "-map", "0:v:0", "-map", "1:a:0",
+        "-c:v", "copy", "-c:a", "copy",
+        "-shortest", "-movflags", "+faststart", tmp_out,
+    ], check=True)
+    os.replace(tmp_out, existing_mp4)
+    print(f"[REMUX] Updated audio on {existing_mp4} (song start {start_sec:.2f}s)", flush=True)
+
+
 def upload_to_drive(folder_name, files):
-    # Check if song folder already exists inside 00. Output Fix
+    """Upload files into 00. Output Fix/<folder_name>, updating existing files in-place (zero duplicates!)."""
     res = subprocess.run(
         ["gdrive", "readonly", "ls", OUTPUT_FIX_FOLDER_ID, "--json"],
         capture_output=True, text=True, check=True,
     )
     items = json.loads(res.stdout) if res.stdout.strip() else []
-    folder_id = None
-    for item in items:
-        if item.get("name") == folder_name:
-            folder_id = item.get("id")
-            break
+    folder_id = next((i["id"] for i in items if i.get("name") == folder_name), None)
+
     if not folder_id:
         mk = subprocess.run(
             ["gdrive", "mutate", "mkdir", folder_name, "--parent", OUTPUT_FIX_FOLDER_ID, "--json"],
@@ -220,12 +277,24 @@ def upload_to_drive(folder_name, files):
         folder_id = json.loads(mk.stdout)["id"]
         print(f"[DRIVE] Created folder '{folder_name}' ({folder_id})", flush=True)
     else:
-        print(f"[DRIVE] Using existing folder '{folder_name}' ({folder_id})", flush=True)
+        print(f"[DRIVE] Using folder '{folder_name}' ({folder_id})", flush=True)
+
+    existing_res = subprocess.run(
+        ["gdrive", "readonly", "ls", folder_id, "--json"],
+        capture_output=True, text=True, check=True,
+    )
+    existing = {i["name"]: i["id"] for i in (json.loads(existing_res.stdout) if existing_res.stdout.strip() else [])}
 
     for fp in files:
-        if os.path.exists(fp):
+        if not os.path.exists(fp):
+            continue
+        name = os.path.basename(fp)
+        if name in existing:
+            subprocess.run(["gdrive", "mutate", "update", existing[name], fp], check=True)
+            print(f"[DRIVE] Updated in-place: {name} ({existing[name]})", flush=True)
+        else:
             subprocess.run(["gdrive", "mutate", "upload", fp, "--parent", folder_id], check=True)
-            print(f"[DRIVE] Uploaded {os.path.basename(fp)}", flush=True)
+            print(f"[DRIVE] Uploaded new: {name}", flush=True)
 
 
 def main():
@@ -233,7 +302,11 @@ def main():
     ap.add_argument("song_json", help="Path to songs/<song>.json")
     ap.add_argument("--thumb-only", action="store_true", help="Render only the 9:16 PNG thumbnail")
     ap.add_argument("--preview", action="store_true", help="Render 4 preview JPG frames + thumbnail (fast check)")
-    ap.add_argument("--upload", action="store_true", help="Upload rendered outputs to Google Drive 00. Output Fix")
+    ap.add_argument("--upload", action="store_true", help="Upload/update rendered outputs in Google Drive 00. Output Fix")
+    ap.add_argument("--audio", help="Optional path to song audio file (mp3/wav/m4a) to trim and mux")
+    ap.add_argument("--audio-start", help="Optional start timestamp MM:SS.ms (defaults to JSON audioStart)")
+    ap.add_argument("--kb-mix", type=float, default=0.14, help="Keyboard click volume when mixing with song audio (0 to mute)")
+    ap.add_argument("--remux-audio", help="Fast 1s audio mux onto existing rendered MP4 without re-rendering video")
     ap.add_argument("--workers", type=int, default=max(1, min(4, os.cpu_count() or 2)))
     args = ap.parse_args()
 
@@ -245,6 +318,12 @@ def main():
     out_png = os.path.join(out_dir, config["output"]["thumbnailFile"])
     out_mp4 = os.path.join(out_dir, config["output"]["videoFile"])
 
+    if args.remux_audio:
+        remux_audio_only(config, out_mp4, args.remux_audio, audio_start=args.audio_start, kb_mix=args.kb_mix)
+        if args.upload:
+            upload_to_drive(folder_name, [out_mp4])
+        return
+
     render_thumbnail(config, out_png)
     if args.thumb_only:
         if args.upload:
@@ -255,7 +334,7 @@ def main():
         render_preview(config, os.path.join(out_dir, "preview"))
         return
 
-    render_video(config, out_mp4, workers=args.workers)
+    render_video(config, out_mp4, workers=args.workers, song_audio=args.audio, audio_start=args.audio_start, kb_mix=args.kb_mix)
     if args.upload:
         upload_to_drive(folder_name, [out_mp4, out_png])
 
