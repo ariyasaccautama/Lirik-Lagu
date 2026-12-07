@@ -1,0 +1,7 @@
+output/
+*.mp4
+*.png
+*.jpg
+*.wav
+__pycache__/
+.DS_Store

@@ -1,0 +1,151 @@
+{
+  "artist": "LANY",
+  "title": "XXL",
+  "duration": 43.0,
+  "output": {
+    "driveFolder": "02. Lany - XXL",
+    "videoFile": "LANY_XXL_Code_Lyric.mp4",
+    "thumbnailFile": "Thumbnail_LANY_XXL.png"
+  },
+  "theme": {
+    "tabAccent": "linear-gradient(90deg, #38bdf8, #a855f7, #f43f5e)",
+    "tabGlow": "rgba(168, 85, 247, 0.9)",
+    "secondTabBadgeColor": "#7c3aed",
+    "bcColor": "#38bdf8",
+    "bcGlow": "rgba(56, 189, 248, 0.8)",
+    "termAccent": "#fb7185",
+    "acSelBg": "rgba(190, 24, 93, 0.42)",
+    "acSelBorder": "#fb7185"
+  },
+  "ui": {
+    "titlebar": "doubleXL.ts — LANY · XXL",
+    "fileName": "doubleXL.ts",
+    "secondTab": "a_beautiful_blur.ts",
+    "breadcrumbProject": "LANY — XXL",
+    "functionName": "doubleXL"
+  },
+  "camera": {
+    "outroStart": 39.15,
+    "outroScale": 0.90,
+    "outroX": 480,
+    "outroRow": 14.0,
+    "pushIns": [
+      [2.3, 4.1, 0.18], [8.6, 10.6, 0.16], [13.3, 15.8, 0.24],
+      [16.2, 18.6, 0.26], [23.3, 25.4, 0.24], [25.8, 28.4, 0.20], [35.2, 37.8, 0.26]
+    ],
+    "pullBacks": [[10.6, 13.05, -0.32]]
+  },
+  "terminal": {
+    "user": "lany",
+    "path": "~/a-beautiful-blur",
+    "logs": [
+      { "t": 4.4, "level": "warn", "text": "bloodstream: desert lightnin' detected" },
+      { "t": 10.2, "level": "cyan", "badge": "info", "text": "ride: a blur the whole way home" },
+      { "t": 18.6, "level": "info", "text": "memory.lock(\"forever\") — active" },
+      { "t": 22.1, "level": "warn", "text": "backseat.secrets() — encrypted, never told" },
+      { "t": 34.8, "level": "cyan", "badge": "info", "text": "location: back patio @ The Bowery Hotel, NYC" },
+      { "t": 37.8, "level": "err", "badge": "●", "text": "status: i miss you double XL..." }
+    ]
+  },
+  "thumbnail": {
+    "accentGrad": "linear-gradient(90deg, #38bdf8, #a855f7, #f43f5e)",
+    "accentGlow": "rgba(56, 189, 248, 0.58)",
+    "cursorColor": "#38bdf8",
+    "artistColor": "#38bdf8",
+    "titleHtml": "XXL",
+    "titleSize": "158px",
+    "titleShadow": "0 0 36px rgba(56, 189, 248, 0.45), 0 0 90px rgba(244, 63, 94, 0.32)",
+    "subtitle": "\"I MISS YOU DOUBLE XL\"",
+    "orbTop": "radial-gradient(ellipse 68% 26% at 50% 24%, rgba(56, 189, 248, 0.24) 0%, rgba(168, 85, 247, 0.10) 42%, rgba(0, 0, 0, 0) 78%)",
+    "orbMid": "radial-gradient(ellipse 78% 30% at 50% 56%, rgba(244, 63, 94, 0.18) 0%, rgba(168, 85, 247, 0.08) 44%, rgba(0, 0, 0, 0) 80%)",
+    "termStatus": "status: i miss you double XL...",
+    "subMeta": "A BEAUTIFUL BLUR  •  LYRIC.TS",
+    "previewLines": [8, 11, 13, 14, 15],
+    "heroLine": 14,
+    "heroPill": "💔 double XL"
+  },
+  "lines": [
+    {
+      "preExisting": true, "caretColor": "#38bdf8",
+      "tokens": [["export ", "t-kw"], ["async ", "t-kw"], ["function ", "t-kw"], ["doubleXL", "t-fn"], ["()", "t-br1"], [" {", "t-br1"]]
+    },
+    {
+      "caretColor": "#facc15",
+      "tokens": [["  ", ""], ["bloodstream", "t-var"], [".", "t-punc"], ["fullOf", "t-fn"], ["(", "t-br1"], ["\"desert lightnin'\"", "t-str"], [")", "t-br1", "br-match"], [";", "t-punc"]],
+      "segments": [{ "from": 0, "to": 2, "t0": 0.10, "t1": 0.14 }, { "from": 2, "to": 13, "t0": 0.18, "t1": 1.55 }, { "from": 13, "to": 21, "t0": 1.82, "t1": 2.35 }, { "from": 21, "to": 41, "t0": 2.40, "t1": 4.35 }],
+      "pill": { "text": "⚡ desert lightnin'", "cls": "warn", "showAt": 4.30 }
+    },
+    {
+      "caretColor": "#38bdf8",
+      "tokens": [["  ", ""], ["thankGod", "t-kw"], [".", "t-punc"], ["im", "t-var"], ["(", "t-br2"], ["notDrivin", "t-prop"], [")", "t-br2", "br-match"], [";", "t-punc"]],
+      "segments": [{ "from": 0, "to": 2, "t0": 4.74, "t1": 4.78 }, { "from": 2, "to": 25, "t0": 4.82, "t1": 7.25 }],
+      "pill": { "text": "🚗 autopilot: home", "cls": "ice", "showAt": 7.20 }
+    },
+    {
+      "caretColor": "#c084fc",
+      "tokens": [["  ", ""], ["const ", "t-kw"], ["ride", "t-var"], [" = ", "t-punc"], ["blur", "t-fn", "squiggly"], ["(", "t-br1"], ["\"the whole way home\"", "t-str"], [")", "t-br1", "br-match"], [";", "t-punc"]],
+      "segments": [{ "from": 0, "to": 2, "t0": 7.58, "t1": 7.62 }, { "from": 2, "to": 19, "t0": 7.66, "t1": 8.75 }, { "from": 19, "to": 41, "t0": 8.82, "t1": 10.65 }],
+      "pill": { "text": "warn: vision is a beautiful blur", "cls": "violet", "showAt": 10.70 }
+    },
+    { "blank": true },
+    {
+      "caretColor": "#fb7185",
+      "tokens": [["  ", ""], ["i", "t-amber"], [".", "t-punc"], ["still", "t-kw"], ["(", "t-br1"], ["remember", "t-emo"], [")", "t-br1", "br-match"], [";", "t-punc"]],
+      "segments": [{ "from": 0, "to": 2, "t0": 13.08, "t1": 13.12 }, { "from": 2, "to": 20, "t0": 13.16, "t1": 15.25 }]
+    },
+    {
+      "caretColor": "#facc15",
+      "tokens": [["  ", ""], ["i", "t-amber"], [".", "t-punc"], ["will", "t-kw"], ["(", "t-br2"], ["forever", "t-emo", "word-sel"], [")", "t-br2", "br-match"], [";", "t-punc"]],
+      "segments": [{ "from": 0, "to": 2, "t0": 16.10, "t1": 16.14 }, { "from": 2, "to": 18, "t0": 16.18, "t1": 18.25 }]
+    },
+    {
+      "caretColor": "#c084fc",
+      "tokens": [["  ", ""], ["backseat", "t-var"], [".", "t-punc"], ["secrets", "t-fn"], ["(", "t-br1"], ["we", "t-amber"], [".", "t-punc"], ["wontEverTell", "t-prop", "squiggly"], [")", "t-br1", "br-match"], [";", "t-punc"]],
+      "segments": [{ "from": 0, "to": 2, "t0": 18.88, "t1": 18.92 }, { "from": 2, "to": 19, "t0": 18.96, "t1": 20.15 }, { "from": 19, "to": 36, "t0": 20.20, "t1": 22.05 }],
+      "pill": { "text": "🔒 encrypted: never told", "cls": "violet", "showAt": 22.00 }
+    },
+    {
+      "caretColor": "#fb7185",
+      "tokens": [["  ", ""], ["i", "t-amber"], [".", "t-punc"], ["miss", "t-emo"], ["(", "t-br1"], ["you", "t-var"], [", ", "t-punc"], ["\"double XL\"", "t-str", "word-sel"], [")", "t-br1", "br-match"], [";", "t-punc"]],
+      "segments": [{ "from": 0, "to": 2, "t0": 22.34, "t1": 22.38 }, { "from": 2, "to": 14, "t0": 22.42, "t1": 23.30 }, { "from": 14, "to": 27, "t0": 23.58, "t1": 25.10 }],
+      "autocomplete": {
+        "col": 14, "showAt": 23.22, "hideAt": 24.92,
+        "items": [
+          { "icon": "\"\"", "color": "cyan", "label": "\"S\"", "type": "HoodieSize" },
+          { "icon": "\"\"", "color": "gold", "label": "\"L\"", "type": "HoodieSize" },
+          { "icon": "\"\"", "color": "pink", "label": "\"double XL\"", "type": "HoodieSize" }
+        ],
+        "selectStages": [{ "t": 23.22, "idx": 0 }, { "t": 23.48, "idx": 1 }, { "t": 23.75, "idx": 2 }]
+      }
+    },
+    { "blank": true },
+    {
+      "caretColor": "#38bdf8",
+      "tokens": [["  ", ""], ["miss", "t-var"], [".", "t-punc"], ["americana", "t-fn"], ["()", "t-br1"]],
+      "segments": [{ "from": 0, "to": 2, "t0": 25.62, "t1": 25.66 }, { "from": 2, "to": 18, "t0": 25.70, "t1": 28.05 }]
+    },
+    {
+      "caretColor": "#34d399",
+      "tokens": [["    ", ""], ["&& ", "t-kw"], ["all", "t-var"], [".", "t-punc"], ["myFriends", "t-prop"], ["(", "t-br2"], ["loveYa", "t-emo"], [")", "t-br2", "br-match"], [";", "t-punc"]],
+      "segments": [{ "from": 0, "to": 4, "t0": 28.65, "t1": 28.69 }, { "from": 4, "to": 29, "t0": 28.73, "t1": 31.10 }],
+      "pill": { "text": "★ 2018 memories", "cls": "warn", "showAt": 31.05 }
+    },
+    {
+      "caretColor": "#facc15",
+      "tokens": [["  ", ""], ["backPatio", "t-var"], [".", "t-punc"], ["at", "t-kw"], ["(", "t-br1"], ["\"the Bowery Hotel\"", "t-str"], [")", "t-br1", "br-match"], [";", "t-punc"]],
+      "segments": [{ "from": 0, "to": 2, "t0": 31.50, "t1": 31.54 }, { "from": 2, "to": 15, "t0": 31.58, "t1": 32.65 }, { "from": 15, "to": 35, "t0": 32.72, "t1": 34.65 }],
+      "pill": { "text": "📍 NYC · Bowery Hotel", "cls": "ice", "showAt": 34.60 }
+    },
+    {
+      "caretColor": "#fb7185",
+      "tokens": [["  ", ""], ["return ", "t-kw"], ["i", "t-amber"], [".", "t-punc"], ["miss", "t-emo"], ["(", "t-br1"], ["you", "t-var"], [", ", "t-punc"], ["\"double XL\"", "t-str", "word-sel"], [")", "t-br1", "br-match"], [";", "t-punc"]],
+      "segments": [{ "from": 0, "to": 2, "t0": 34.96, "t1": 35.00 }, { "from": 2, "to": 21, "t0": 35.04, "t1": 36.20 }, { "from": 21, "to": 34, "t0": 36.28, "t1": 37.85 }],
+      "pill": { "text": "💔 size: double XL", "cls": "rose", "showAt": 37.75 }
+    },
+    {
+      "caretColor": "#f8fafc",
+      "tokens": [["}", "t-br1"]],
+      "segments": [{ "from": 0, "to": 1, "t0": 39.00, "t1": 39.25 }]
+    }
+  ]
+}

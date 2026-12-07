@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<title>3D Neon VS Code Lyric Engine</title>
+<style>
+  :root {
+    --tab-accent: linear-gradient(90deg, #f43f5e, #fb7185, #f43f5e);
+    --tab-glow: rgba(244, 63, 94, 0.9);
+    --bc-color: #a855f7;
+    --bc-glow: rgba(168, 85, 247, 0.8);
+    --term-accent: #38bdf8;
+    --ac-sel-bg: rgba(14, 116, 144, 0.46);
+    --ac-sel-border: #38bdf8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #020306;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    color: #e2e8f0;
+  }
+
+  #stage {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: radial-gradient(ellipse 88% 66% at 50% 48%, #070b16 0%, #03050b 54%, #010204 100%);
+    perspective: 1050px;
+    perspective-origin: 50% 50%;
+  }
+
+  #camera {
+    position: absolute;
+    left: 0; top: 0;
+    transform-origin: 0 0;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  #editor-window {
+    position: relative;
+    width: 1850px;
+    background: linear-gradient(180deg, #070a14 0%, #04060d 100%);
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    border-radius: 18px;
+    box-shadow: 0 40px 120px rgba(0, 0, 0, 0.95);
+    overflow: visible;
+    padding-bottom: 24px;
+  }
+
+  .titlebar {
+    height: 54px;
+    display: flex; align-items: center; padding: 0 24px;
+    background: #060810;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+    border-radius: 18px 18px 0 0;
+    position: relative;
+  }
+
+  .traffic-lights { display: flex; gap: 10px; opacity: 0.55; }
+  .traffic-lights span { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+  .tl-red { background: #ef4444; }
+  .tl-yellow { background: #f59e0b; }
+  .tl-green { background: #22c55e; }
+
+  .title-text {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px; color: rgba(203, 213, 225, 0.55); letter-spacing: 0.03em;
+  }
+
+  .tabbar {
+    height: 62px; display: flex; align-items: stretch;
+    background: #05070e; border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+  }
+
+  .tab {
+    display: flex; align-items: center; gap: 12px; padding: 0 28px;
+    font-family: 'JetBrains Mono', monospace; font-size: 21px;
+    color: rgba(148, 163, 184, 0.45);
+    border-right: 1px solid rgba(148, 163, 184, 0.07);
+    position: relative;
+  }
+
+  .tab.active {
+    background: #080b16; color: #f1f5f9;
+    text-shadow: 0 0 14px rgba(241, 245, 249, 0.38);
+  }
+
+  .tab.active::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--tab-accent);
+    box-shadow: 0 0 15px var(--tab-glow);
+  }
+
+  .ts-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 5px;
+    background: #2563eb; color: #fff;
+    font-family: 'Inter', sans-serif; font-weight: 800; font-size: 14px;
+    letter-spacing: -0.04em; box-shadow: 0 0 14px rgba(37, 99, 235, 0.78);
+  }
+
+  .ts-badge.alt { background: #16a34a; opacity: 0.65; box-shadow: 0 0 12px rgba(22, 163, 74, 0.45); }
+
+  .unsaved-dot {
+    width: 11px; height: 11px; border-radius: 50%;
+    background: #fbbf24; margin-left: 18px;
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.95);
+  }
+
+  .breadcrumbs {
+    height: 46px; display: flex; align-items: center; gap: 12px; padding: 0 28px;
+    background: #060812; border-bottom: 1px solid rgba(148, 163, 184, 0.06);
+    font-family: 'JetBrains Mono', monospace; font-size: 17px; color: rgba(148, 163, 184, 0.55);
+  }
+
+  .bc-project { color: var(--bc-color); font-weight: 600; letter-spacing: 0.04em; text-shadow: 0 0 14px var(--bc-glow); }
+  .bc-sep { color: rgba(148, 163, 184, 0.35); }
+  .bc-fn { color: #fbbf24; text-shadow: 0 0 10px rgba(251, 191, 36, 0.65); }
+  .bc-fn-name { color: #fb7185; text-shadow: 0 0 10px rgba(251, 113, 133, 0.7); }
+
+  #code-area {
+    position: relative; padding: 26px 0 36px 0;
+    font-family: 'JetBrains Mono', monospace; font-size: 38px;
+    line-height: 66px; font-weight: 500; letter-spacing: 0.01em; user-select: none;
+  }
+
+  .code-line {
+    position: relative; height: 66px; display: flex; align-items: center;
+    padding-left: 28px; padding-right: 60px; white-space: pre;
+  }
+
+  .code-line.active-line {
+    background: linear-gradient(90deg, rgba(56,189,248,0.09) 0%, rgba(148,163,184,0.075) 48%, rgba(30,41,59,0.035) 85%, rgba(15,23,42,0) 100%);
+    border-top: 1.5px solid rgba(148, 163, 184, 0.28);
+    border-bottom: 1.5px solid rgba(148, 163, 184, 0.28);
+    box-shadow: inset 4px 0 16px rgba(56, 189, 248, 0.22);
+    z-index: 6;
+  }
+
+  .line-num {
+    width: 68px; flex-shrink: 0; text-align: right; padding-right: 22px;
+    font-size: 24px; color: rgba(100, 116, 139, 0.42); font-weight: 500;
+  }
+  .code-line.active-line .line-num { color: rgba(241, 245, 249, 0.92); text-shadow: 0 0 10px rgba(226, 232, 240, 0.45); }
+
+  .git-bar { width: 4px; height: 54px; border-radius: 2px; margin-right: 26px; flex-shrink: 0; background: transparent; }
+  .git-bar.added { background: #22c55e; box-shadow: 0 0 10px rgba(34, 197, 94, 0.8); }
+
+  .line-content { position: relative; display: inline-flex; align-items: center; height: 66px; }
+  .indent-guide { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(148, 163, 184, 0.12); pointer-events: none; }
+
+  #active-reflection {
+    position: absolute; left: 126px; top: 0; height: 66px;
+    display: flex; align-items: center; white-space: pre;
+    font-family: 'JetBrains Mono', monospace; font-size: 38px; line-height: 66px;
+    font-weight: 500; letter-spacing: 0.01em; pointer-events: none;
+    transform-origin: center top; transform: scaleY(-0.84) translateY(-60px);
+    opacity: 0.50; filter: blur(1.0px);
+    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.42) 50%, rgba(0,0,0,0) 94%);
+    mask-image: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.42) 50%, rgba(0,0,0,0) 94%);
+    z-index: 5;
+  }
+
+  .t-kw   { color: #c084fc; text-shadow: 0 0 10px rgba(192,132,252,0.85), 0 0 26px rgba(168,85,247,0.5); }
+  .t-var  { color: #34d399; text-shadow: 0 0 10px rgba(52,211,153,0.85), 0 0 26px rgba(16,185,129,0.5); }
+  .t-fn   { color: #38bdf8; text-shadow: 0 0 10px rgba(56,189,248,0.88), 0 0 26px rgba(14,165,233,0.52); }
+  .t-emo  { color: #fb7185; text-shadow: 0 0 12px rgba(251,113,133,0.92), 0 0 30px rgba(244,63,94,0.6); }
+  .t-prop { color: #7dd3fc; text-shadow: 0 0 10px rgba(125,211,252,0.85), 0 0 24px rgba(56,189,248,0.45); }
+  .t-str  { color: #facc15; text-shadow: 0 0 11px rgba(250,204,21,0.9), 0 0 28px rgba(234,179,8,0.55); }
+  .t-amber{ color: #fb923c; text-shadow: 0 0 10px rgba(251,146,60,0.88), 0 0 26px rgba(249,115,22,0.5); }
+  .t-br1  { color: #fbbf24; text-shadow: 0 0 10px rgba(251,191,36,0.82), 0 0 22px rgba(245,158,11,0.48); }
+  .t-br2  { color: #c084fc; text-shadow: 0 0 10px rgba(192,132,252,0.82), 0 0 22px rgba(168,85,247,0.48); }
+  .t-br3  { color: #38bdf8; text-shadow: 0 0 10px rgba(56,189,248,0.82), 0 0 22px rgba(14,165,233,0.48); }
+  .t-punc { color: #a78bfa; text-shadow: 0 0 8px rgba(167,139,250,0.7); }
+
+  .br-box { display: inline-block; border: 1px solid rgba(226,232,240,0.32); background: rgba(255,255,255,0.045); border-radius: 4px; line-height: 46px; padding: 0 1px; margin: 0 -1px; }
+  .word-sel { display: inline-block; border: 1.5px solid rgba(96,165,250,0.72); background: rgba(59,130,246,0.18); border-radius: 5px; line-height: 48px; padding: 0 3px; margin: 0 -3px; box-shadow: 0 0 16px rgba(59,130,246,0.32); }
+
+  .squiggly {
+    position: relative; display: inline-block; padding-bottom: 4px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'%3E%3Cpath d='M0 5 L3 1 L6 5 L9 1 L12 5' fill='none' stroke='%23facc15' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: repeat-x; background-position: left bottom 6px; background-size: 13px 6px;
+  }
+
+  .inline-pill {
+    display: inline-flex; align-items: center; gap: 10px; margin-left: 34px;
+    padding: 4px 16px; height: 42px; border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 500;
+    line-height: 1; white-space: nowrap; vertical-align: middle;
+  }
+  .inline-pill.warn    { background: rgba(245,158,11,0.13); border: 1.5px solid rgba(251,191,36,0.6); color: #fde68a; box-shadow: 0 0 18px rgba(245,158,11,0.25); text-shadow: 0 0 8px rgba(251,191,36,0.65); }
+  .inline-pill.ice     { background: rgba(56,189,248,0.12); border: 1.5px solid rgba(56,189,248,0.54); color: #bae6fd; box-shadow: 0 0 18px rgba(56,189,248,0.24); text-shadow: 0 0 8px rgba(125,211,252,0.65); }
+  .inline-pill.emerald { background: rgba(16,185,129,0.13); border: 1.5px solid rgba(52,211,153,0.55); color: #a7f3d0; box-shadow: 0 0 18px rgba(16,185,129,0.26); text-shadow: 0 0 8px rgba(52,211,153,0.65); }
+  .inline-pill.violet  { background: rgba(168,85,247,0.13); border: 1.5px solid rgba(192,132,252,0.55); color: #e9d5ff; box-shadow: 0 0 18px rgba(168,85,247,0.26); text-shadow: 0 0 8px rgba(192,132,252,0.65); }
+  .inline-pill.rose    { background: rgba(244,63,94,0.15); border: 1.5px solid rgba(251,113,133,0.65); color: #fecdd3; box-shadow: 0 0 22px rgba(244,63,94,0.34); text-shadow: 0 0 10px rgba(251,113,133,0.8); }
+
+  #caret-wrap { position: absolute; top: 0; left: 0; pointer-events: none; z-index: 20; will-change: transform; }
+  #caret-trail { position: absolute; top: 8px; right: 0; height: 50px; width: 0; border-radius: 4px; opacity: 0; }
+  #caret-bar { position: absolute; top: 7px; left: 0; width: 6px; height: 52px; border-radius: 3px; background: #fff; }
+  #caret-reflect { position: absolute; top: 72px; left: 0; width: 6px; height: 36px; border-radius: 3px; opacity: 0.45; }
+
+  #autocomplete {
+    position: absolute; top: 0; left: 0; z-index: 30; width: 390px;
+    background: rgba(10, 14, 26, 0.96); border: 1.5px solid rgba(148, 163, 184, 0.26);
+    border-radius: 10px; padding: 8px 0;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9), 0 0 24px rgba(56, 189, 248, 0.14);
+    font-family: 'JetBrains Mono', monospace; font-size: 22px; opacity: 0; pointer-events: none;
+  }
+  .ac-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 16px; color: rgba(203, 213, 225, 0.72); }
+  .ac-item.selected { background: var(--ac-sel-bg); border-left: 3px solid var(--ac-sel-border); color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.45); }
+  .ac-left { display: flex; align-items: center; gap: 12px; }
+  .ac-icon { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 5px; font-size: 13px; font-weight: 700; }
+  .ac-icon.gold { border: 1.5px solid #facc15; color: #facc15; background: rgba(250, 204, 21, 0.12); }
+  .ac-icon.pink { border: 1.5px solid #fb7185; color: #fb7185; background: rgba(251, 113, 133, 0.14); }
+  .ac-icon.cyan { border: 1.5px solid #38bdf8; color: #38bdf8; background: rgba(56, 189, 248, 0.12); }
+  .ac-type { font-size: 15px; color: rgba(148, 163, 184, 0.55); }
+
+  #terminal-panel {
+    margin-top: 28px; border-top: 1.5px solid rgba(148, 163, 184, 0.15);
+    background: linear-gradient(180deg, #050710 0%, #04060c 100%);
+    padding: 16px 34px 28px 34px; border-radius: 0 0 18px 18px;
+  }
+  .term-tabs {
+    display: flex; gap: 32px; font-family: 'Inter', sans-serif; font-size: 15px;
+    font-weight: 600; letter-spacing: 0.08em; color: rgba(148, 163, 184, 0.42);
+    margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.07);
+  }
+  .term-tabs span.active { color: #e2e8f0; position: relative; }
+  .term-tabs span.active::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: -11px; height: 2px;
+    background: var(--term-accent); box-shadow: 0 0 10px var(--term-accent);
+  }
+  .term-lines { font-family: 'JetBrains Mono', monospace; font-size: 21px; line-height: 36px; }
+  .term-line { opacity: 0; white-space: pre; }
+  .term-line.visible { opacity: 1; }
+  .tm-user   { color: #fb7185; text-shadow: 0 0 10px rgba(251, 113, 133, 0.65); }
+  .tm-path   { color: #e2e8f0; }
+  .tm-branch { color: #c084fc; }
+  .tm-cmd    { color: #cbd5e1; }
+  .tm-info   { color: #34d399; font-weight: 700; text-shadow: 0 0 10px rgba(52, 211, 153, 0.7); }
+  .tm-warn   { color: #facc15; font-weight: 700; text-shadow: 0 0 10px rgba(250, 204, 21, 0.7); }
+  .tm-err    { color: #fb7185; font-weight: 700; text-shadow: 0 0 10px rgba(251, 113, 133, 0.8); }
+  .tm-dim    { color: rgba(148, 163, 184, 0.82); }
+  .tm-cyan   { color: #38bdf8; text-shadow: 0 0 10px rgba(56, 189, 248, 0.65); }
+
+  #ambient-glow { position: absolute; inset: 0; pointer-events: none; z-index: 45; }
+  #oled-grid {
+    position: absolute; inset: 0; pointer-events: none; z-index: 50;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+    background-size: 3px 3px;
+  }
+  #vignette {
+    position: absolute; inset: 0; pointer-events: none; z-index: 60;
+    background:
+      linear-gradient(180deg,
+        rgba(1,2,5,0.96) 0%, rgba(1,2,5,0.70) 13%, rgba(1,2,5,0.16) 29%,
+        rgba(1,2,5,0) 43%, rgba(1,2,5,0) 57%, rgba(1,2,5,0.24) 73%,
+        rgba(1,2,5,0.78) 88%, rgba(1,2,5,0.98) 100%
+      ),
+      radial-gradient(ellipse 92% 78% at 50% 49%, rgba(0,0,0,0) 46%, rgba(1,2,5,0.42) 78%, rgba(0,0,0,0.88) 100%);
+  }
+  #fade-overlay { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 100; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="camera">
+    <div id="editor-window">
+      <div class="titlebar">
+        <div class="traffic-lights"><span class="tl-red"></span><span class="tl-yellow"></span><span class="tl-green"></span></div>
+        <div class="title-text" id="ui-titlebar"></div>
+      </div>
+      <div class="tabbar">
+        <div class="tab active"><span class="ts-badge">TS</span><span id="ui-tab1"></span><span class="unsaved-dot"></span></div>
+        <div class="tab"><span class="ts-badge alt" id="ui-tab2-badge">TS</span><span id="ui-tab2"></span></div>
+      </div>
+      <div class="breadcrumbs">
+        <span class="bc-project" id="ui-bc-proj"></span>
+        <span class="bc-sep">&gt;</span><span>src</span>
+        <span class="bc-sep">&gt;</span><span id="ui-bc-file"></span>
+        <span class="bc-sep">&gt;</span><span class="bc-fn">fn</span>
+        <span class="bc-fn-name" id="ui-bc-fn"></span>
+      </div>
+
+      <div id="code-area">
+        <div id="lines-container"></div>
+        <div id="active-reflection"></div>
+        <div id="caret-wrap">
+          <div id="caret-trail"></div>
+          <div id="caret-bar"></div>
+          <div id="caret-reflect"></div>
+        </div>
+        <div id="autocomplete"></div>
+      </div>
+
+      <div id="terminal-panel">
+        <div class="term-tabs">
+          <span>PROBLEMS</span><span>OUTPUT</span><span class="active">TERMINAL</span><span>DEBUG CONSOLE</span>
+        </div>
+        <div class="term-lines" id="term-lines"></div>
+      </div>
+    </div>
+  </div>
+  <div id="ambient-glow"></div>
+  <div id="oled-grid"></div>
+  <div id="vignette"></div>
+  <div id="fade-overlay"></div>
+</div>
+
+<script>
+const LINE_H = 66;
+const CODE_TOP_PAD = 26;
+const CODE_LEFT_PAD = 126;
+let measuredCharW = 22.84;
+let SONG = null;
+let LINES = [];
+let lineEls = [];
+let termLineEls = [];
+let acItemEls = [];
+let acLineIndex = -1;
+
+(function measureCharWidth() {
+  const probe = document.createElement('span');
+  probe.style.cssText = 'position:absolute;visibility:hidden;font-family:"JetBrains Mono",monospace;font-size:38px;font-weight:500;letter-spacing:0.01em;white-space:pre;';
+  probe.textContent = '01234567890123456789';
+  document.body.appendChild(probe);
+  measuredCharW = probe.getBoundingClientRect().width / 20;
+  probe.remove();
+})();
+
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function smoothstep(e0, e1, x) { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); }
+function easeOutCubic(t) { return 1 - Math.pow(1 - clamp(t, 0, 1), 3); }
+function easeInOutCubic(t) { t = clamp(t, 0, 1); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+function escapeHtml(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function hexToRgba(hex, a) {
+  const c = hex.replace('#', '');
+  return `rgba(${parseInt(c.slice(0,2),16)},${parseInt(c.slice(2,4),16)},${parseInt(c.slice(4,6),16)},${a})`;
+}
+
+window.loadSong = function(config) {
+  SONG = config;
+  window.TOTAL_DURATION = config.duration;
+
+  // Theme vars
+  const th = config.theme || {};
+  const root = document.documentElement.style;
+  if (th.tabAccent) root.setProperty('--tab-accent', th.tabAccent);
+  if (th.tabGlow) root.setProperty('--tab-glow', th.tabGlow);
+  if (th.bcColor) root.setProperty('--bc-color', th.bcColor);
+  if (th.bcGlow) root.setProperty('--bc-glow', th.bcGlow);
+  if (th.termAccent) root.setProperty('--term-accent', th.termAccent);
+  if (th.acSelBg) root.setProperty('--ac-sel-bg', th.acSelBg);
+  if (th.acSelBorder) root.setProperty('--ac-sel-border', th.acSelBorder);
+
+  // Chrome text
+  document.getElementById('ui-titlebar').textContent = config.ui.titlebar;
+  document.getElementById('ui-tab1').textContent = config.ui.fileName;
+  document.getElementById('ui-tab2').textContent = config.ui.secondTab;
+  if (th.secondTabBadgeColor) {
+    document.getElementById('ui-tab2-badge').style.background = th.secondTabBadgeColor;
+  }
+  document.getElementById('ui-bc-proj').textContent = config.ui.breadcrumbProject;
+  document.getElementById('ui-bc-file').textContent = config.ui.fileName;
+  document.getElementById('ui-bc-fn').textContent = config.ui.functionName;
+
+  // Lines
+  LINES = config.lines.map((l, idx) => {
+    const tokens = l.tokens || [];
+    const segments = l.segments || [];
+    return {
+      ...l,
+      index: idx,
+      tokens,
+      segments,
+      fullText: tokens.map(t => t[0]).join(''),
+      startTime: segments.length ? segments[0].t0 : (l.preExisting ? -1 : 999),
+      endTime: segments.length ? segments[segments.length - 1].t1 : (l.preExisting ? -1 : 999)
+    };
+  });
+
+  const linesContainer = document.getElementById('lines-container');
+  linesContainer.innerHTML = '';
+  lineEls = [];
+  acLineIndex = -1;
+
+  LINES.forEach((line, idx) => {
+    if (line.autocomplete) acLineIndex = idx;
+    const row = document.createElement('div');
+    row.className = 'code-line';
+    const num = document.createElement('span');
+    num.className = 'line-num';
+    num.textContent = String(idx + 1).padStart(2, '0');
+    const bar = document.createElement('span');
+    bar.className = 'git-bar';
+    const content = document.createElement('span');
+    content.className = 'line-content';
+    row.appendChild(num); row.appendChild(bar); row.appendChild(content);
+    linesContainer.appendChild(row);
+    lineEls.push({ row, num, bar, content, lastHtml: '' });
+  });
+
+  // Autocomplete items
+  const acEl = document.getElementById('autocomplete');
+  acEl.innerHTML = '';
+  acItemEls = [];
+  if (acLineIndex >= 0) {
+    const ac = LINES[acLineIndex].autocomplete;
+    (ac.items || []).forEach((it, idx) => {
+      const div = document.createElement('div');
+      div.className = 'ac-item';
+      div.innerHTML = `<div class="ac-left"><span class="ac-icon ${it.color || 'cyan'}">${escapeHtml(it.icon || '""')}</span><span>${escapeHtml(it.label)}</span></div><span class="ac-type">${escapeHtml(it.type || '')}</span>`;
+      acEl.appendChild(div);
+      acItemEls.push(div);
+    });
+  }
+
+  // Terminal lines
+  const termContainer = document.getElementById('term-lines');
+  termContainer.innerHTML = '';
+  termLineEls = [];
+  const tCfg = config.terminal || {};
+  const promptEl = document.createElement('div');
+  promptEl.className = 'term-line';
+  promptEl.dataset.t = '0.0';
+  promptEl.innerHTML = `<span class="tm-user">${escapeHtml(tCfg.user || 'dev')}</span> <span class="tm-path">${escapeHtml(tCfg.path || '~/song')}</span> <span class="tm-branch">(main*)</span> <span class="tm-cmd">$ npx tsx ${escapeHtml(config.ui.fileName)}</span>`;
+  termContainer.appendChild(promptEl);
+  termLineEls.push(promptEl);
+
+  (tCfg.logs || []).forEach(log => {
+    const div = document.createElement('div');
+    div.className = 'term-line';
+    div.dataset.t = String(log.t);
+    const badgeCls = log.level === 'warn' ? 'tm-warn' : log.level === 'err' ? 'tm-err' : log.level === 'cyan' ? 'tm-cyan' : 'tm-info';
+    const badgeTxt = (log.badge || log.level || 'info').padEnd(5, ' ');
+    div.innerHTML = `<span class="${badgeCls}">${escapeHtml(badgeTxt)}</span> <span class="tm-dim">${escapeHtml(log.text)}</span>`;
+    termContainer.appendChild(div);
+    termLineEls.push(div);
+  });
+
+  window.renderFrame(0.8);
+};
+
+function getLineProgress(line, t) {
+  if (line.preExisting) return { count: line.fullText.length, fCount: line.fullText.length, started: true };
+  if (line.blank || !line.segments.length) return { count: 0, fCount: 0, started: false };
+  if (t < line.segments[0].t0) return { count: 0, fCount: 0, started: false };
+  let fCount = 0;
+  for (let i = 0; i < line.segments.length; i++) {
+    const seg = line.segments[i];
+    if (t >= seg.t1) fCount = seg.to;
+    else if (t >= seg.t0) {
+      const p = (t - seg.t0) / Math.max(0.001, seg.t1 - seg.t0);
+      fCount = lerp(seg.from, seg.to, p * 0.85 + smoothstep(0, 1, p) * 0.15);
+      break;
+    } else { fCount = seg.from; break; }
+  }
+  return { count: Math.floor(fCount + 0.0001), fCount, started: true };
+}
+
+function buildLineHtml(line, charCount, t, isActive) {
+  let remaining = charCount;
+  let html = '';
+  const leadingSpaces = line.fullText.match(/^ */)[0].length;
+  if (charCount > 0 && leadingSpaces >= 2) html += `<span class="indent-guide" style="left:${0.5 * measuredCharW}px"></span>`;
+  if (charCount > 2 && leadingSpaces >= 4) html += `<span class="indent-guide" style="left:${2.5 * measuredCharW}px"></span>`;
+
+  for (let i = 0; i < line.tokens.length && remaining > 0; i++) {
+    const [tokText, cls, extra] = line.tokens[i];
+    const slice = tokText.slice(0, remaining);
+    remaining -= slice.length;
+    let classes = cls || '';
+    const tokenCompleted = slice.length === tokText.length;
+    if (extra === 'squiggly' && slice.length >= 3) classes += ' squiggly';
+    else if (extra === 'br-match' && tokenCompleted && isActive) classes += ' br-box';
+    else if (extra === 'word-sel' && tokenCompleted && isActive) classes += ' word-sel';
+    if (classes) html += `<span class="${classes.trim()}">${escapeHtml(slice)}</span>`;
+    else html += `<span style="white-space:pre">${escapeHtml(slice)}</span>`;
+  }
+
+  if (line.pill && t >= line.pill.showAt) {
+    const p = easeOutCubic((t - line.pill.showAt) / 0.30);
+    html += `<span class="inline-pill ${line.pill.cls}" style="opacity:${p.toFixed(3)};transform:translateX(${lerp(-12,0,p).toFixed(2)}px) scale(${lerp(0.95,1,p).toFixed(3)})">${escapeHtml(line.pill.text)}</span>`;
+  }
+  return html;
+}
+
+function getActiveLineIndex(t) {
+  let active = 1;
+  for (let i = 1; i < LINES.length; i++) {
+    if (!LINES[i].blank && t >= LINES[i].startTime - 0.14) active = i;
+  }
+  return active;
+}
+
+function getRawCaretPos(t) {
+  const activeIdx = getActiveLineIndex(t);
+  const line = LINES[activeIdx];
+  const prog = getLineProgress(line, t);
+  return {
+    x: CODE_LEFT_PAD + prog.fCount * measuredCharW,
+    y: 54 + 62 + 46 + CODE_TOP_PAD + activeIdx * LINE_H,
+    activeIdx, fCount: prog.fCount, line
+  };
+}
+
+function getSmoothedCameraState(t) {
+  let sumX = 0, sumY = 0, sumW = 0;
+  for (let i = 0; i < 20; i++) {
+    const dt = (i / 19) * 0.66;
+    const pos = getRawCaretPos(Math.max(0, t - dt));
+    const w = Math.exp(-dt * 5.2);
+    sumX += pos.x * w; sumY += pos.y * w; sumW += w;
+  }
+  let camX = sumX / sumW, camY = sumY / sumW;
+
+  let cSumX = 0, cSumY = 0, cSumW = 0;
+  for (let i = 0; i < 10; i++) {
+    const dt = (i / 9) * 0.11;
+    const pos = getRawCaretPos(Math.max(0, t - dt));
+    const w = Math.exp(-dt * 30.0);
+    cSumX += pos.x * w; cSumY += pos.y * w; cSumW += w;
+  }
+  const caretWorldX = cSumX / cSumW, caretWorldY = cSumY / cSumW;
+  const prevCaret = getRawCaretPos(Math.max(0, t - 0.04));
+  const currCaret = getRawCaretPos(t);
+  const vx = (currCaret.activeIdx === prevCaret.activeIdx) ? Math.max(0, (currCaret.x - prevCaret.x) / 0.04) : 0;
+
+  const introBlend = easeInOutCubic(t / 1.45);
+  let scale = lerp(1.02, 1.44, introBlend) + Math.sin(t * 0.80) * 0.055;
+
+  const camCfg = SONG.camera || {};
+  for (const [a, b, amp] of (camCfg.pushIns || [])) {
+    scale += smoothstep(a - 0.45, a + 0.35, t) * (1 - smoothstep(b - 0.25, b + 0.6, t)) * amp;
+  }
+  // Auto pill pull-backs
+  for (const l of LINES) {
+    if (l.pill) {
+      const a = l.pill.showAt - 0.15, b = l.pill.showAt + 0.65;
+      scale += smoothstep(a - 0.2, a + 0.25, t) * (1 - smoothstep(b - 0.1, b + 0.45, t)) * (-0.28);
+    }
+  }
+  for (const [a, b, delta] of (camCfg.pullBacks || [])) {
+    scale += smoothstep(a - 0.2, a + 0.25, t) * (1 - smoothstep(b - 0.1, b + 0.45, t)) * delta;
+  }
+
+  let rotX = 11.1 + Math.sin(t * 0.44) * 2.2;
+  let rotY = 8.4 + Math.cos(t * 0.37) * 2.5;
+  let rotZ = 3.7 + Math.sin(t * 0.30 + 0.6) * 1.1;
+
+  camY += (1 - introBlend) * (-95);
+  camX += (1 - introBlend) * (95);
+
+  const outroStart = camCfg.outroStart ?? (SONG.duration - 4.2);
+  const outro = easeInOutCubic((t - outroStart) / 2.1);
+  if (outro > 0) {
+    scale = lerp(scale, camCfg.outroScale ?? 0.90, outro);
+    const targetOutroX = camCfg.outroX ?? 480;
+    const outroRow = camCfg.outroRow ?? (LINES.length - 1);
+    const targetOutroY = 54 + 62 + 46 + CODE_TOP_PAD + outroRow * LINE_H;
+    camX = lerp(camX, targetOutroX, outro);
+    camY = lerp(camY, targetOutroY, outro);
+    rotX = lerp(rotX, 8.5, outro);
+    rotY = lerp(rotY, 6.5, outro);
+    rotZ = lerp(rotZ, 2.2, outro);
+  }
+
+  return { camX, camY, scale, rotX, rotY, rotZ, caretWorldX, caretWorldY, vx, outro };
+}
+
+const cameraEl = document.getElementById('camera');
+const reflectionEl = document.getElementById('active-reflection');
+const caretWrapEl = document.getElementById('caret-wrap');
+const caretBarEl = document.getElementById('caret-bar');
+const caretTrailEl = document.getElementById('caret-trail');
+const caretReflectEl = document.getElementById('caret-reflect');
+const autocompleteEl = document.getElementById('autocomplete');
+const ambientGlowEl = document.getElementById('ambient-glow');
+const fadeOverlayEl = document.getElementById('fade-overlay');
+
+window.renderFrame = function(t) {
+  const activeIdx = getActiveLineIndex(t);
+  const state = getSmoothedCameraState(t);
+
+  let activeLineHtml = '';
+  for (let i = 0; i < LINES.length; i++) {
+    const line = LINES[i];
+    const el = lineEls[i];
+    const prog = getLineProgress(line, t);
+    const isActive = (i === activeIdx);
+
+    el.row.classList.toggle('active-line', isActive);
+    el.bar.classList.toggle('added', !line.blank && (line.preExisting || prog.count > 0));
+
+    const html = buildLineHtml(line, prog.count, t, isActive);
+    if (html !== el.lastHtml) { el.content.innerHTML = html; el.lastHtml = html; }
+    if (isActive) activeLineHtml = html;
+
+    const dist = Math.abs(i - activeIdx);
+    const dofStrength = 1 - state.outro * 0.78;
+    let blurPx = 0, lineOpacity = 1.0;
+    if (dist === 0) { blurPx = 0; lineOpacity = 1.0; }
+    else if (dist === 1) { blurPx = 0.65 * dofStrength; lineOpacity = lerp(0.90, 0.78, dofStrength); }
+    else if (dist === 2) { blurPx = 1.65 * dofStrength; lineOpacity = lerp(0.80, 0.56, dofStrength); }
+    else if (dist <= 7) { blurPx = Math.min(4.2, (1.65 + (dist - 2) * 0.72)) * dofStrength; lineOpacity = Math.max(0.24, lerp(0.72, 0.44 - (dist - 2) * 0.055, dofStrength)); }
+    else { blurPx = 0; lineOpacity = state.outro > 0.1 ? 0.56 : 0.18; }
+
+    el.num.style.opacity = (!line.preExisting && !line.blank && !prog.started) ? ((i <= activeIdx + 2) ? '0.28' : '0.10') : '1';
+    el.row.style.filter = blurPx > 0.1 ? `blur(${blurPx.toFixed(1)}px)` : 'none';
+    el.row.style.opacity = lineOpacity.toFixed(3);
+  }
+
+  reflectionEl.style.top = (CODE_TOP_PAD + activeIdx * LINE_H + LINE_H + 2) + 'px';
+  reflectionEl.innerHTML = activeLineHtml;
+  reflectionEl.style.opacity = (0.50 * (1 - state.outro * 0.55)).toFixed(3);
+
+  const activeLine = LINES[activeIdx];
+  const caretHex = activeLine.caretColor || '#facc15';
+  const caretXInCode = state.caretWorldX;
+  const caretYInCode = state.caretWorldY - (54 + 62 + 46);
+  let caretAlpha = 1.0;
+  if (state.vx < 5 && t > activeLine.endTime + 0.55) caretAlpha = 0.58 + 0.42 * Math.cos((t - activeLine.endTime) * 5.8);
+
+  caretWrapEl.style.transform = `translate3d(${caretXInCode.toFixed(2)}px, ${caretYInCode.toFixed(2)}px, 0)`;
+  caretBarEl.style.opacity = caretAlpha.toFixed(3);
+  caretBarEl.style.boxShadow = `0 0 8px #ffffff, 0 0 18px ${caretHex}, 0 0 38px ${hexToRgba(caretHex, 0.9)}, 0 0 68px ${hexToRgba(caretHex, 0.5)}`;
+  caretReflectEl.style.opacity = (0.42 * caretAlpha * (1 - state.outro * 0.6)).toFixed(3);
+  caretReflectEl.style.background = `linear-gradient(to bottom, ${hexToRgba(caretHex, 0.85)}, rgba(0,0,0,0))`;
+  caretReflectEl.style.boxShadow = `0 0 18px ${hexToRgba(caretHex, 0.65)}`;
+
+  caretTrailEl.style.width = clamp(state.vx * 0.16, 0, 64).toFixed(1) + 'px';
+  caretTrailEl.style.opacity = clamp(state.vx / 220, 0, 0.82).toFixed(3);
+  caretTrailEl.style.background = `linear-gradient(to left, ${hexToRgba(caretHex, 0.95)}, ${hexToRgba(caretHex, 0.35)} 52%, rgba(0,0,0,0) 100%)`;
+  ambientGlowEl.style.background = `radial-gradient(ellipse 46% 24% at 52% 48%, ${hexToRgba(caretHex, 0.14)} 0%, ${hexToRgba(caretHex, 0.04)} 45%, rgba(0,0,0,0) 80%)`;
+
+  if (acLineIndex >= 0) {
+    const ac = LINES[acLineIndex].autocomplete;
+    if (t >= ac.showAt && t <= ac.hideAt + 0.25) {
+      const fadeIn = easeOutCubic((t - ac.showAt) / 0.18);
+      const fadeOut = 1 - smoothstep(ac.hideAt, ac.hideAt + 0.22, t);
+      autocompleteEl.style.left = (CODE_LEFT_PAD + ac.col * measuredCharW - 14).toFixed(1) + 'px';
+      autocompleteEl.style.top = (CODE_TOP_PAD + acLineIndex * LINE_H + LINE_H + 12).toFixed(1) + 'px';
+      autocompleteEl.style.opacity = (fadeIn * fadeOut).toFixed(3);
+      autocompleteEl.style.transform = `translateY(${lerp(-8, 0, fadeIn).toFixed(1)}px) scale(${lerp(0.96, 1, fadeIn).toFixed(3)})`;
+      let selIdx = 0;
+      for (const st of (ac.selectStages || [])) if (t >= st.t) selIdx = st.idx;
+      acItemEls.forEach((el, idx) => el.classList.toggle('selected', idx === selIdx));
+    } else {
+      autocompleteEl.style.opacity = '0';
+    }
+  }
+
+  termLineEls.forEach(el => el.classList.toggle('visible', t >= parseFloat(el.dataset.t)));
+
+  const screenFocusX = lerp(550, 520, state.outro);
+  const screenFocusY = lerp(910, 960, state.outro);
+  cameraEl.style.transform =
+    `translate3d(${screenFocusX.toFixed(2)}px, ${screenFocusY.toFixed(2)}px, 0px) ` +
+    `rotateX(${state.rotX.toFixed(3)}deg) rotateY(${state.rotY.toFixed(3)}deg) rotateZ(${state.rotZ.toFixed(3)}deg) ` +
+    `scale(${state.scale.toFixed(4)}) translate3d(${(-state.camX).toFixed(2)}px, ${(-state.camY).toFixed(2)}px, 0px)`;
+
+  let fade = 0;
+  if (t < 0.35) fade = 1 - smoothstep(0, 0.35, t);
+  else if (t > SONG.duration - 1.4) fade = smoothstep(SONG.duration - 1.4, SONG.duration - 0.05, t);
+  fadeOverlayEl.style.opacity = fade.toFixed(3);
+};
+
+window.getKeystrokeEvents = function() {
+  const events = [];
+  for (const line of LINES) {
+    if (line.preExisting || line.blank) continue;
+    for (const seg of line.segments) {
+      const count = seg.to - seg.from;
+      if (count <= 0) continue;
+      for (let i = 0; i < count; i++) {
+        const ch = line.fullText[seg.from + i];
+        if (ch === ' ' && seg.from + i < 4) continue;
+        const ts = lerp(seg.t0, seg.t1, (i + 0.5) / count);
+        events.push({ t: Number(ts.toFixed(4)), kind: ch === ' ' ? 'space' : (ch === ';' || ch === ')') ? 'punct' : 'key', ch });
+      }
+    }
+    if (line.segments.length) events.push({ t: Number((line.endTime + 0.04).toFixed(4)), kind: 'enter', ch: '\n' });
+  }
+  return events.sort((a, b) => a.t - b.t);
+};
+
+window.getPillTimes = function() {
+  return LINES.filter(l => l.pill).map(l => l.pill.showAt);
+};
+</script>
+</body>
+</html>

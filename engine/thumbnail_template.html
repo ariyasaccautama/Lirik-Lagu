@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<title>9:16 Neon Code Lyric Thumbnail Engine</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px; height: 1920px; overflow: hidden; background: #020307;
+    font-family: 'Inter', -apple-system, sans-serif; -webkit-font-smoothing: antialiased; color: #f8fafc;
+  }
+  #canvas {
+    position: relative; width: 1080px; height: 1920px; overflow: hidden;
+    background: radial-gradient(ellipse 95% 60% at 50% 52%, #0a1020 0%, #04060d 55%, #010204 100%);
+  }
+  .orb { position: absolute; inset: 0; pointer-events: none; }
+  #grid {
+    position: absolute; inset: 0; pointer-events: none; z-index: 40;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 4px 4px;
+  }
+  .header {
+    position: absolute; top: 255px; left: 72px; right: 72px; z-index: 30;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+  }
+  .file-chip {
+    display: inline-flex; align-items: center; gap: 12px; padding: 10px 24px;
+    border-radius: 999px; background: rgba(15, 23, 42, 0.72);
+    border: 1.5px solid rgba(148, 163, 184, 0.25);
+    font-family: 'JetBrains Mono', monospace; font-size: 23px; color: #e2e8f0;
+    letter-spacing: 0.04em; margin-bottom: 34px; box-shadow: 0 12px 36px rgba(0,0,0,0.65);
+  }
+  .ts-pill {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 6px; background: #2563eb; color: #fff;
+    font-family: 'Inter', sans-serif; font-weight: 800; font-size: 15px;
+    box-shadow: 0 0 14px rgba(37, 99, 235, 0.85);
+  }
+  .artist-name { font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 600; letter-spacing: 0.34em; text-transform: uppercase; margin-bottom: 18px; }
+  .song-title { font-family: 'Inter', sans-serif; font-weight: 900; letter-spacing: -0.03em; line-height: 1.04; color: #ffffff; text-transform: uppercase; }
+  .song-subtitle { margin-top: 20px; font-family: 'JetBrains Mono', monospace; font-size: 24px; color: rgba(203, 213, 225, 0.68); letter-spacing: 0.08em; }
+
+  .hero-stage {
+    position: absolute; top: 710px; left: 0; width: 1080px; height: 760px;
+    perspective: 1100px; z-index: 20; display: flex; align-items: center; justify-content: center;
+  }
+  .hero-editor {
+    width: 1220px; background: linear-gradient(180deg, #080c17 0%, #04060d 100%);
+    border: 1.5px solid rgba(148, 163, 184, 0.18); border-radius: 22px;
+    box-shadow: 0 50px 140px rgba(0,0,0,0.96), 0 0 80px rgba(56,189,248,0.08);
+    transform: rotateX(11deg) rotateY(8deg) rotateZ(3.2deg) scale(0.98); overflow: hidden;
+  }
+  .ed-tabbar {
+    height: 58px; display: flex; align-items: center; padding: 0 24px; gap: 14px;
+    background: #050811; border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+    font-family: 'JetBrains Mono', monospace; font-size: 20px; color: #f1f5f9; position: relative;
+  }
+  .ed-tabbar::before {
+    content: ''; position: absolute; top: 0; left: 0; width: 320px; height: 3.5px;
+    background: var(--accent-grad); box-shadow: 0 0 18px var(--accent-glow);
+  }
+  .ed-dot { width: 10px; height: 10px; border-radius: 50%; background: #fbbf24; box-shadow: 0 0 12px rgba(251,191,36,0.95); margin-left: 8px; }
+  .ed-bc {
+    height: 42px; display: flex; align-items: center; gap: 10px; padding: 0 24px;
+    background: #060913; border-bottom: 1px solid rgba(148, 163, 184, 0.07);
+    font-family: 'JetBrains Mono', monospace; font-size: 16px; color: rgba(148, 163, 184, 0.55);
+  }
+  .ed-code { padding: 26px 0 38px 0; font-family: 'JetBrains Mono', monospace; font-size: 36px; line-height: 64px; font-weight: 500; position: relative; }
+  .ed-row { height: 64px; display: flex; align-items: center; padding-left: 24px; white-space: pre; }
+  .ed-row.dim2 { opacity: 0.34; filter: blur(1.8px); }
+  .ed-row.dim1 { opacity: 0.68; filter: blur(0.6px); }
+  .ed-row.active {
+    background: linear-gradient(90deg, rgba(56,189,248,0.11) 0%, rgba(168,85,247,0.08) 55%, rgba(15,23,42,0) 100%);
+    border-top: 1.5px solid rgba(148, 163, 184, 0.32); border-bottom: 1.5px solid rgba(148, 163, 184, 0.32);
+    box-shadow: inset 4px 0 18px var(--accent-glow);
+  }
+  .ed-ln { width: 58px; text-align: right; padding-right: 18px; font-size: 22px; color: rgba(100,116,139,0.5); }
+  .ed-row.active .ed-ln { color: #f1f5f9; }
+  .ed-git { width: 4px; height: 50px; border-radius: 2px; margin-right: 22px; background: #22c55e; box-shadow: 0 0 10px rgba(34,197,94,0.8); }
+  .ed-reflect {
+    height: 54px; display: flex; align-items: center; padding-left: 108px; white-space: pre;
+    transform-origin: center top; transform: scaleY(-0.82) translateY(-54px); opacity: 0.46; filter: blur(1.1px);
+    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.35) 55%, rgba(0,0,0,0) 95%);
+    margin-bottom: -14px;
+  }
+  .cursor {
+    display: inline-block; width: 6px; height: 46px; border-radius: 3px; background: #fff;
+    vertical-align: middle; margin-left: 2px;
+    box-shadow: 0 0 8px #fff, 0 0 18px var(--cursor-col), 0 0 38px var(--cursor-col);
+  }
+  .pill {
+    display: inline-flex; align-items: center; margin-left: 26px; padding: 4px 16px; height: 40px;
+    border-radius: 8px; font-size: 19px; vertical-align: middle;
+    background: rgba(244,63,94,0.16); border: 1.5px solid rgba(251,113,133,0.68);
+    color: #fecdd3; box-shadow: 0 0 22px rgba(244,63,94,0.36); text-shadow: 0 0 10px rgba(251,113,133,0.85);
+  }
+  .t-kw   { color: #c084fc; text-shadow: 0 0 10px rgba(192,132,252,0.85), 0 0 26px rgba(168,85,247,0.5); }
+  .t-var  { color: #34d399; text-shadow: 0 0 10px rgba(52,211,153,0.85), 0 0 26px rgba(16,185,129,0.5); }
+  .t-fn   { color: #38bdf8; text-shadow: 0 0 10px rgba(56,189,248,0.88), 0 0 26px rgba(14,165,233,0.5); }
+  .t-emo  { color: #fb7185; text-shadow: 0 0 12px rgba(251,113,133,0.92), 0 0 30px rgba(244,63,94,0.6); }
+  .t-prop { color: #7dd3fc; text-shadow: 0 0 10px rgba(125,211,252,0.85), 0 0 24px rgba(56,189,248,0.45); }
+  .t-str  { color: #facc15; text-shadow: 0 0 11px rgba(250,204,21,0.9), 0 0 28px rgba(234,179,8,0.55); }
+  .t-amber{ color: #fb923c; text-shadow: 0 0 10px rgba(251,146,60,0.88), 0 0 26px rgba(249,115,22,0.5); }
+  .t-br1  { color: #fbbf24; text-shadow: 0 0 10px rgba(251,191,36,0.82), 0 0 22px rgba(245,158,11,0.48); }
+  .t-br2  { color: #c084fc; text-shadow: 0 0 10px rgba(192,132,252,0.82), 0 0 22px rgba(168,85,247,0.48); }
+  .t-br3  { color: #38bdf8; text-shadow: 0 0 10px rgba(56,189,248,0.82), 0 0 22px rgba(14,165,233,0.48); }
+  .t-punc { color: #a78bfa; text-shadow: 0 0 8px rgba(167,139,250,0.7); }
+  .word-sel { display: inline-block; border: 1.5px solid rgba(96,165,250,0.72); background: rgba(59,130,246,0.18); border-radius: 5px; line-height: 46px; padding: 0 4px; }
+
+  .footer {
+    position: absolute; bottom: 245px; left: 72px; right: 72px; z-index: 30;
+    display: flex; flex-direction: column; align-items: center; gap: 18px;
+  }
+  .terminal-pill {
+    display: inline-flex; align-items: center; gap: 14px; padding: 14px 28px;
+    border-radius: 12px; background: rgba(6, 9, 18, 0.85); border: 1.5px solid rgba(148, 163, 184, 0.18);
+    font-family: 'JetBrains Mono', monospace; font-size: 22px; color: rgba(203, 213, 225, 0.85);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.75);
+  }
+  .pulse-dot { width: 11px; height: 11px; border-radius: 50%; background: #fb7185; box-shadow: 0 0 14px rgba(251,113,133,0.95); }
+  .sub-meta { font-family: 'JetBrains Mono', monospace; font-size: 19px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(148, 163, 184, 0.5); }
+  #vignette { position: absolute; inset: 0; pointer-events: none; z-index: 35; background: radial-gradient(ellipse 95% 80% at 50% 50%, rgba(0,0,0,0) 48%, rgba(1,2,5,0.78) 100%); }
+</style>
+</head>
+<body>
+<div id="canvas">
+  <div class="orb" id="orb-top"></div>
+  <div class="orb" id="orb-mid"></div>
+  <div class="header">
+    <div class="file-chip"><span class="ts-pill">TS</span><span id="chip-file"></span></div>
+    <div class="artist-name" id="artist-name"></div>
+    <div class="song-title" id="song-title"></div>
+    <div class="song-subtitle" id="song-subtitle"></div>
+  </div>
+  <div class="hero-stage">
+    <div class="hero-editor">
+      <div class="ed-tabbar">
+        <span class="ts-pill" style="width:24px;height:24px;font-size:12px;">TS</span>
+        <span id="tab-file"></span>
+        <span class="ed-dot"></span>
+      </div>
+      <div class="ed-bc" id="ed-bc"></div>
+      <div class="ed-code" id="ed-code"></div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="terminal-pill"><span class="pulse-dot"></span><span id="term-status"></span></div>
+    <div class="sub-meta" id="sub-meta"></div>
+  </div>
+  <div id="vignette"></div>
+  <div id="grid"></div>
+</div>
+
+<script>
+function escapeHtml(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function renderTokens(tokens, highlightWordSel) {
+  return tokens.map(([txt, cls, extra]) => {
+    let c = cls || '';
+    if (highlightWordSel && extra === 'word-sel') c += ' word-sel';
+    return c ? `<span class="${c.trim()}">${escapeHtml(txt)}</span>` : escapeHtml(txt);
+  }).join('');
+}
+
+window.loadSong = function(config) {
+  const tb = config.thumbnail;
+  const th = config.theme || {};
+  document.documentElement.style.setProperty('--accent-grad', tb.accentGrad || th.tabAccent || 'linear-gradient(90deg,#f43f5e,#fbbf24)');
+  document.documentElement.style.setProperty('--accent-glow', tb.accentGlow || th.tabGlow || 'rgba(244,63,94,0.55)');
+  document.documentElement.style.setProperty('--cursor-col', tb.cursorColor || '#fb7185');
+
+  document.getElementById('orb-top').style.background = tb.orbTop || 'radial-gradient(ellipse 68% 26% at 50% 24%, rgba(56,189,248,0.22) 0%, rgba(168,85,247,0.08) 42%, rgba(0,0,0,0) 78%)';
+  document.getElementById('orb-mid').style.background = tb.orbMid || 'radial-gradient(ellipse 78% 30% at 50% 56%, rgba(244,63,94,0.18) 0%, rgba(168,85,247,0.07) 44%, rgba(0,0,0,0) 80%)';
+
+  document.getElementById('chip-file').textContent = config.ui.fileName;
+  document.getElementById('tab-file').textContent = config.ui.fileName;
+
+  const artistEl = document.getElementById('artist-name');
+  artistEl.textContent = config.artist;
+  artistEl.style.color = tb.artistColor || '#38bdf8';
+  artistEl.style.textShadow = `0 0 18px ${tb.accentGlow || 'rgba(56,189,248,0.6)'}`;
+
+  const titleEl = document.getElementById('song-title');
+  titleEl.innerHTML = tb.titleHtml || escapeHtml(config.title);
+  titleEl.style.fontSize = tb.titleSize || '96px';
+  titleEl.style.textShadow = tb.titleShadow || '0 0 30px rgba(56,189,248,0.4)';
+
+  document.getElementById('song-subtitle').textContent = tb.subtitle || '';
+  document.getElementById('ed-bc').innerHTML =
+    `<span style="color:${th.bcColor || '#a855f7'};font-weight:600;text-shadow:0 0 12px ${th.bcGlow || 'rgba(168,85,247,0.75)'}">${escapeHtml(config.ui.breadcrumbProject)}</span> &gt; src &gt; ${escapeHtml(config.ui.fileName)} &gt; <span style="color:#fbbf24">fn</span> <span style="color:#fb7185">${escapeHtml(config.ui.functionName)}</span>`;
+
+  document.getElementById('term-status').textContent = tb.termStatus || '';
+  document.getElementById('sub-meta').textContent = tb.subMeta || 'LYRIC.TS';
+
+  // Auto-build hero code lines directly from config.lines using tb.previewLineIndices (1-indexed!)
+  const codeEl = document.getElementById('ed-code');
+  codeEl.innerHTML = '';
+  const indices = tb.previewLines || [];
+  const heroLineNum = tb.heroLine;
+
+  for (const ln of indices) {
+    const lineObj = config.lines[ln - 1];
+    if (!lineObj) continue;
+    const isHero = (ln === heroLineNum);
+    const dist = Math.abs(indices.indexOf(ln) - indices.indexOf(heroLineNum));
+    const row = document.createElement('div');
+    row.className = 'ed-row ' + (isHero ? 'active' : (dist >= 3 ? 'dim2' : 'dim1'));
+    const tokenHtml = renderTokens(lineObj.tokens || [], isHero);
+    const pillHtml = isHero && tb.heroPill ? `<span class="pill">${escapeHtml(tb.heroPill)}</span>` : '';
+    row.innerHTML = `<span class="ed-ln">${String(ln).padStart(2,'0')}</span><span class="ed-git"></span><span>${tokenHtml}${isHero ? '<span class="cursor"></span>' : ''}${pillHtml}</span>`;
+    codeEl.appendChild(row);
+
+    if (isHero) {
+      const ref = document.createElement('div');
+      ref.className = 'ed-reflect';
+      ref.innerHTML = `${tokenHtml}${pillHtml}`;
+      codeEl.appendChild(ref);
+    }
+  }
+};
+</script>
+</body>
+</html>
