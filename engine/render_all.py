@@ -270,11 +270,18 @@ def upload_to_drive(folder_name, files):
     folder_id = next((i["id"] for i in items if i.get("name") == folder_name), None)
 
     if not folder_id:
-        mk = subprocess.run(
-            ["gdrive", "mutate", "mkdir", folder_name, "--parent", OUTPUT_FIX_FOLDER_ID, "--json"],
+        subprocess.run(
+            ["gdrive", "mutate", "mkdir", folder_name, "--parent", OUTPUT_FIX_FOLDER_ID],
+            check=True,
+        )
+        res2 = subprocess.run(
+            ["gdrive", "readonly", "ls", OUTPUT_FIX_FOLDER_ID, "--json"],
             capture_output=True, text=True, check=True,
         )
-        folder_id = json.loads(mk.stdout)["id"]
+        items2 = json.loads(res2.stdout) if res2.stdout.strip() else []
+        folder_id = next((i["id"] for i in items2 if i.get("name") == folder_name), None)
+        if not folder_id:
+            raise RuntimeError(f"Failed to locate created Drive folder '{folder_name}'")
         print(f"[DRIVE] Created folder '{folder_name}' ({folder_id})", flush=True)
     else:
         print(f"[DRIVE] Using folder '{folder_name}' ({folder_id})", flush=True)
