@@ -90,13 +90,13 @@ def synthesize_keyboard_audio(events, pill_times, wav_path, duration, sr=44100):
         wf.writeframes(pcm)
 
 
-def build_final_audio(song_audio_path, audio_start_sec, kb_wav_path, duration, out_m4a, kb_mix=0.14):
+def build_final_audio(song_audio_path, audio_start_sec, kb_wav_path, duration, out_m4a, kb_mix=0.14, fade_out=1.8):
     """Trim song audio at audio_start_sec with smooth fade-in/out and blend subtle keyboard clicks."""
-    fade_out_start = max(0.0, duration - 1.8)
+    fade_out_start = max(0.0, duration - fade_out)
     if song_audio_path:
         fc = (
             f"[0:a]atrim=start={audio_start_sec:.3f}:duration={duration:.3f},asetpts=PTS-STARTPTS,"
-            f"afade=t=in:st=0:d=0.35,afade=t=out:st={fade_out_start:.3f}:d=1.8,volume=0.95[song];"
+            f"afade=t=in:st=0:d=0.30,afade=t=out:st={fade_out_start:.3f}:d={fade_out:.2f},volume=0.95[song];"
             f"[1:a]volume={kb_mix:.2f}[kb];"
             f"[song][kb]amix=inputs=2:duration=first:normalize=0[out]"
         )
@@ -207,7 +207,8 @@ def render_video(config, out_mp4, workers=2, song_audio=None, audio_start=None, 
     m4a_path = "/tmp/lirik_lagu_mix.m4a"
     synthesize_keyboard_audio(events, pill_times, wav_path, duration=duration)
     start_sec = parse_timestamp(audio_start if audio_start is not None else config.get("audioStart", 0.0))
-    build_final_audio(song_audio, start_sec, wav_path, duration, m4a_path, kb_mix=kb_mix)
+    fade_out = float(config.get("audioFadeOut", 1.8))
+    build_final_audio(song_audio, start_sec, wav_path, duration, m4a_path, kb_mix=kb_mix, fade_out=fade_out)
     print(f"[AUDIO] {len(events)} keystrokes + {len(pill_times)} chimes (song={bool(song_audio)}, start={start_sec:.2f}s)", flush=True)
 
     chunk = total_frames // workers

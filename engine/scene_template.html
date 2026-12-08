@@ -241,13 +241,13 @@
   #caret-reflect { position: absolute; top: 72px; left: 0; width: 6px; height: 36px; border-radius: 3px; opacity: 0.45; }
 
   #autocomplete {
-    position: absolute; top: 0; left: 0; z-index: 30; width: 390px;
+    position: absolute; top: 0; left: 0; z-index: 30; min-width: 430px; width: max-content;
     background: rgba(10, 14, 26, 0.96); border: 1.5px solid rgba(148, 163, 184, 0.26);
     border-radius: 10px; padding: 8px 0;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9), 0 0 24px rgba(56, 189, 248, 0.14);
     font-family: 'JetBrains Mono', monospace; font-size: 22px; opacity: 0; pointer-events: none;
   }
-  .ac-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 16px; color: rgba(203, 213, 225, 0.72); }
+  .ac-item { display: flex; align-items: center; justify-content: space-between; gap: 28px; padding: 9px 18px; color: rgba(203, 213, 225, 0.72); white-space: nowrap; }
   .ac-item.selected { background: var(--ac-sel-bg); border-left: 3px solid var(--ac-sel-border); color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.45); }
   .ac-left { display: flex; align-items: center; gap: 12px; }
   .ac-icon { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 5px; font-size: 13px; font-weight: 700; }
