@@ -1,0 +1,192 @@
+{
+  "category": "02_arch_hyprland",
+  "author": "@jerita.ria",
+  "artist": "Demo Artist",
+  "title": "Midnight Signal",
+  "shortTitle": "MIDNIGHT\nSIGNAL",
+  "album": "Arch Sessions",
+  "year": "2026",
+  "genre": "Synth Pop",
+  "duration": 42.0,
+  "audioStart": "00:00.00",
+  "audioFadeOut": 2.0,
+  "meta": {
+    "bpm": 96,
+    "trackStartSec": 72,
+    "trackTotalSec": 231
+  },
+  "theme": {
+    "accent1": "#38bdf8",
+    "accent2": "#f43f5e",
+    "accent3": "#c084fc",
+    "activeBorder": "rgba(56, 189, 248, 0.65)",
+    "albumGrad": "linear-gradient(135deg, #be123c 0%, #7c3aed 55%, #0284c7 100%)",
+    "tabAccent": "linear-gradient(90deg, #38bdf8, #c084fc, #f43f5e)",
+    "tabGlow": "rgba(56, 189, 248, 0.55)",
+    "bcColor": "#38bdf8",
+    "bcGlow": "rgba(56, 189, 248, 0.72)"
+  },
+  "ui": {
+    "slug": "midnight-signal",
+    "fileName": "midnightSignal.ts",
+    "breadcrumbProject": "arch-hyprland",
+    "functionName": "chorus"
+  },
+  "output": {
+    "driveFolder": "_Preview_Arch_Hyprland_Template",
+    "videoFile": "Midnight_Signal_Arch_Hyprland.mp4",
+    "thumbnailFile": "Thumbnail_Midnight_Signal.png"
+  },
+  "schedule": [
+    { "ws": 0, "t0": 0.0,  "t1": 10.0 },
+    { "ws": 1, "t0": 10.0, "t1": 20.0, "keybind": ["Super", "2"], "target": "rofi · lyrics" },
+    { "ws": 2, "t0": 20.0, "t1": 31.0, "keybind": ["Super", "3"], "target": "lazyvim" },
+    { "ws": 3, "t0": 31.0, "t1": 42.0, "keybind": ["Super", "8"], "target": "spotify + tmux" }
+  ],
+  "workspaces": {
+    "ws1": {
+      "lines": [
+        {
+          "tokens": [["Hearts ", "t-fn"], ["only want ", "t-white"], ["love", "t-emo"]],
+          "segments": [{ "from": 0, "to": 21, "t0": 0.8, "t1": 3.0 }]
+        },
+        {
+          "tokens": [["if ", "t-var"], ["it's ", "t-white"], ["torture", "t-emo", "squiggly"]],
+          "segments": [{ "from": 0, "to": 15, "t0": 3.2, "t1": 5.0 }],
+          "pill": { "text": "ERR: warning", "cls": "rose", "showAt": 4.9 }
+        },
+        {
+          "tokens": [["Don't say ", "t-str"], ["I ", "t-fn"], ["didn't,", "t-white"]],
+          "segments": [{ "from": 0, "to": 19, "t0": 5.3, "t1": 7.2 }]
+        },
+        {
+          "tokens": [["say ", "t-white"], ["I ", "t-fn"], ["didn't ", "t-white"], ["warn ya", "t-amber"]],
+          "segments": [{ "from": 0, "to": 20, "t0": 7.4, "t1": 9.4 }]
+        }
+      ]
+    },
+    "ws2": {
+      "sectionLabel": "BRIDGE · DEMO ARTIST",
+      "lines": [
+        {
+          "words": [
+            { "text": "Don't", "t0": 10.2, "t1": 10.6 },
+            { "text": "say", "t0": 10.6, "t1": 11.0 },
+            { "text": "I", "t0": 11.0, "t1": 11.3 },
+            { "text": "didn't,", "t0": 11.3, "t1": 11.9 }
+          ]
+        },
+        {
+          "words": [
+            { "text": "Hearts", "t0": 12.1, "t1": 12.6, "color": "sky" },
+            { "text": "only", "t0": 12.6, "t1": 13.1 },
+            { "text": "want", "t0": 13.1, "t1": 13.5 },
+            { "text": "love", "t0": 13.5, "t1": 14.1, "color": "rose" }
+          ]
+        },
+        {
+          "words": [
+            { "text": "if", "t0": 14.3, "t1": 14.7, "color": "sky" },
+            { "text": "it's", "t0": 14.7, "t1": 15.1 },
+            { "text": "torture", "t0": 15.1, "t1": 16.0, "color": "rose", "squiggly": true }
+          ],
+          "pill": { "text": "red flag", "cls": "rose", "showAt": 15.4 }
+        },
+        {
+          "words": [
+            { "text": "Don't", "t0": 16.3, "t1": 16.8, "color": "amber" },
+            { "text": "say", "t0": 16.8, "t1": 17.3, "color": "amber" },
+            { "text": "I", "t0": 17.3, "t1": 17.7, "color": "sky" },
+            { "text": "didn't", "t0": 17.7, "t1": 18.4 },
+            { "text": "warn", "t0": 18.4, "t1": 19.0, "color": "amber" },
+            { "text": "ya", "t0": 19.0, "t1": 19.6 }
+          ]
+        }
+      ]
+    },
+    "ws3": {
+      "statusFile": "midnightSignal.ts",
+      "lines": [
+        { "ln": 1, "preExisting": true, "tokens": [["// @author @jerita.ria", "t-punc"]] },
+        { "ln": 2, "preExisting": true, "tokens": [["import ", "t-kw"], ["{ Story, Outcome } ", "t-prop"], ["from ", "t-kw"], ["'./arch'", "t-str"], [";", "t-punc"]] },
+        { "ln": 3, "preExisting": true, "tokens": [["const ", "t-kw"], ["bpm ", "t-var"], ["= ", "t-punc"], ["96.0", "t-amber"], [";", "t-punc"]] },
+        { "ln": 4, "preExisting": true, "tokens": [["export async function ", "t-kw"], ["chorus", "t-fn"], ["(you: Story) {", "t-punc"]] },
+        {
+          "ln": 5,
+          "tokens": [["  ", ""], ["soIts", "t-var"], [".", "t-punc"], ["gonnaBe", "t-fn"], ["(", "t-punc"], ["\"forever\"", "t-str"], [");", "t-punc"]],
+          "segments": [{ "from": 2, "to": 26, "t0": 21.0, "t1": 23.2 }]
+        },
+        {
+          "ln": 6,
+          "tokens": [["    ", ""], [".", "t-punc"], ["orGoDown", "t-emo"], ["(", "t-punc"], ["\"in flames\"", "t-str"], [")", "t-punc"]],
+          "segments": [{ "from": 4, "to": 26, "t0": 23.5, "t1": 26.2 }],
+          "ghost": { "text": "\"in flames\")", "showAt": 24.4, "hideAt": 25.6 },
+          "cmp": {
+            "showAt": 24.5,
+            "hideAt": 26.6,
+            "items": [
+              { "label": "\"in flames\"", "kind": "Outcome" },
+              { "label": "\"in silence\"", "kind": "Outcome" },
+              { "label": "\"forever\"", "kind": "Outcome" }
+            ],
+            "selectStages": [{ "t": 24.5, "idx": 1 }, { "t": 25.3, "idx": 0 }],
+            "docs": {
+              "sig": "(property) Outcome.flames: \"in flames\"",
+              "desc": "Chorus drop · high-stakes passion",
+              "param": "@param worthPain: true"
+            }
+          }
+        },
+        {
+          "ln": 7,
+          "tokens": [["  ", ""], ["tellMe", "t-fn"], ["(when => itsOver)", "t-prop"]],
+          "segments": [{ "from": 2, "to": 25, "t0": 26.8, "t1": 29.0 }]
+        },
+        { "ln": 8, "preExisting": true, "tokens": [["  await ", "t-kw"], ["signal.hold({ worthPain: true });", "t-prop"]] },
+        { "ln": 9, "preExisting": true, "tokens": [["  return ", "t-kw"], ["pipewire.swell(", "t-fn"], ["\"climax\"", "t-str"], [");", "t-punc"]] },
+        { "ln": 10, "preExisting": true, "tokens": [["}", "t-punc"]] }
+      ]
+    },
+    "ws4": {
+      "statusFile": "midnight signal",
+      "lines": [
+        { "ln": 10, "preExisting": true, "tokens": [["export async function ", "t-kw"], ["midnight", "t-fn"], ["(you: Story) {", "t-punc"]] },
+        { "ln": 11, "preExisting": true, "tokens": [["  const ", "t-kw"], ["longList ", "t-var"], ["= ", "t-punc"], ["story.open(you);", "t-prop"]] },
+        {
+          "ln": 12,
+          "tokens": [["  ", ""], ["longList", "t-fn"], [".of(", "t-punc"], ["\"ex-lovers\"", "t-str"], [")", "t-punc"]],
+          "segments": [{ "from": 2, "to": 26, "t0": 32.0, "t1": 34.8 }],
+          "lspHover": { "sig": "longList.of(target: ExLover[])", "ret": "Insane", "showAt": 32.2, "hideAt": 35.0 },
+          "visualReplace": {
+            "beforeTokens": [["  ", ""], ["longList", "t-fn"], [".of(", "t-punc"], ["null", "t-kw"], [")", "t-punc"]],
+            "selectWord": "null",
+            "selectAt": 33.1,
+            "replaceAt": 33.9
+          }
+        },
+        {
+          "ln": 13,
+          "tokens": [["  ", ""], ["they'll tell you I'm insane", "t-italic-emo"]],
+          "segments": [{ "from": 2, "to": 29, "t0": 35.1, "t1": 37.8 }]
+        },
+        {
+          "ln": 14,
+          "tokens": [["  ", ""], ["i", "t-amber"], [".", "t-punc"], ["love", "t-emo"], ["(", "t-punc"], ["\"the players\"", "t-var"], [")", "t-punc"]],
+          "segments": [{ "from": 2, "to": 22, "t0": 38.0, "t1": 40.5 }]
+        }
+      ]
+    }
+  },
+  "thumbnail": {
+    "titleHtml": "MIDNIGHT<br>SIGNAL",
+    "titleSize": "94px",
+    "subtitle": "Arch Linux · Hyprland 4-Workspace",
+    "artistColor": "#38bdf8",
+    "cursorColor": "#38bdf8",
+    "previewLines": [4, 5, 6, 7, 8],
+    "heroLine": 6,
+    "heroPill": "arch · hyprland",
+    "termStatus": "pipewire 48kHz · spotify_player",
+    "subMeta": "ARCH · HYPRLAND"
+  }
+}

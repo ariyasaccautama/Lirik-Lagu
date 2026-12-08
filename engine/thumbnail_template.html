@@ -174,8 +174,20 @@ window.loadSong = function(config) {
   document.getElementById('orb-top').style.background = tb.orbTop || 'radial-gradient(ellipse 68% 26% at 50% 24%, rgba(56,189,248,0.22) 0%, rgba(168,85,247,0.08) 42%, rgba(0,0,0,0) 78%)';
   document.getElementById('orb-mid').style.background = tb.orbMid || 'radial-gradient(ellipse 78% 30% at 50% 56%, rgba(244,63,94,0.18) 0%, rgba(168,85,247,0.07) 44%, rgba(0,0,0,0) 80%)';
 
+  const isHypr = config.category === '02_arch_hyprland';
   const author = config.author || '@jerita.ria';
-  document.getElementById('chip-file').textContent = `${config.ui.fileName}  ·  ${author}`;
+  const tsPills = document.querySelectorAll('.ts-pill');
+  if (isHypr) {
+    tsPills.forEach((p, idx) => {
+      p.textContent = idx === 0 ? 'ARCH' : 'NV';
+      p.style.background = idx === 0 ? '#0284c7' : '#10b981';
+      p.style.width = idx === 0 ? '62px' : '28px';
+      p.style.fontSize = idx === 0 ? '14px' : '11px';
+    });
+  }
+  document.getElementById('chip-file').textContent = isHypr
+    ? `hyprland · ${config.ui.fileName}  ·  ${author}`
+    : `${config.ui.fileName}  ·  ${author}`;
   document.getElementById('tab-file').textContent = config.ui.fileName;
 
   const artistEl = document.getElementById('artist-name');
@@ -193,21 +205,22 @@ window.loadSong = function(config) {
     `<span style="color:${th.bcColor || '#a855f7'};font-weight:600;text-shadow:0 0 12px ${th.bcGlow || 'rgba(168,85,247,0.75)'}">${escapeHtml(config.ui.breadcrumbProject)}</span> &gt; src &gt; ${escapeHtml(config.ui.fileName)} &gt; <span style="color:#fbbf24">fn</span> <span style="color:#fb7185">${escapeHtml(config.ui.functionName)}</span>`;
 
   document.getElementById('term-status').textContent = tb.termStatus || '';
-  document.getElementById('sub-meta').textContent = `${author}  •  ${tb.subMeta || 'LYRIC.TS'}`;
+  document.getElementById('sub-meta').textContent = `${author}  •  ${tb.subMeta || (isHypr ? 'ARCH · HYPRLAND' : 'LYRIC.TS')}`;
 
-  // Auto-build hero code lines directly from config.lines using tb.previewLineIndices (1-indexed!)
+  // Auto-build hero code lines from config.lines, tb.customLines, or workspaces.ws3.lines
   const codeEl = document.getElementById('ed-code');
   codeEl.innerHTML = '';
-  const indices = tb.previewLines || [];
-  const heroLineNum = tb.heroLine;
+  const sourceLines = tb.customLines || config.lines || (config.workspaces && config.workspaces.ws3 && config.workspaces.ws3.lines) || [];
+  const indices = tb.previewLines || sourceLines.map((_, i) => i + 1).slice(0, 5);
+  const heroLineNum = tb.heroLine || indices[Math.floor(indices.length / 2)];
 
   // Auto-scale code font size if hero line is long so cursor + pill never clip
-  const heroObj = config.lines[heroLineNum - 1];
+  const heroObj = sourceLines[heroLineNum - 1];
   const heroLen = heroObj ? (heroObj.tokens || []).map(t => t[0]).join('').length + (tb.heroPill ? tb.heroPill.length + 4 : 0) : 30;
   codeEl.style.fontSize = heroLen > 54 ? '25px' : heroLen > 42 ? '30px' : '35px';
 
   for (const ln of indices) {
-    const lineObj = config.lines[ln - 1];
+    const lineObj = sourceLines[ln - 1];
     if (!lineObj) continue;
     const isHero = (ln === heroLineNum);
     const dist = Math.abs(indices.indexOf(ln) - indices.indexOf(heroLineNum));
@@ -215,7 +228,8 @@ window.loadSong = function(config) {
     row.className = 'ed-row ' + (isHero ? 'active' : (dist >= 3 ? 'dim2' : 'dim1'));
     const tokenHtml = renderTokens(lineObj.tokens || [], isHero);
     const pillHtml = isHero && tb.heroPill ? `<span class="pill">${escapeHtml(tb.heroPill)}</span>` : '';
-    row.innerHTML = `<span class="ed-ln">${String(ln).padStart(2,'0')}</span><span class="ed-git"></span><span>${tokenHtml}${isHero ? '<span class="cursor"></span>' : ''}${pillHtml}</span>`;
+    const displayLn = lineObj.ln || ln;
+    row.innerHTML = `<span class="ed-ln">${String(displayLn).padStart(2,'0')}</span><span class="ed-git"></span><span>${tokenHtml}${isHero ? '<span class="cursor"></span>' : ''}${pillHtml}</span>`;
     codeEl.appendChild(row);
 
     if (isHero) {
