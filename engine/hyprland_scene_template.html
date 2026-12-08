@@ -162,10 +162,10 @@
   .zsh-git { color: #fbbf24; font-weight: 600; }
   .zsh-audio { color: #34d399; font-weight: 600; }
 
-  .term-lines { display: flex; flex-direction: column; gap: 14px; }
+  .term-lines { display: flex; flex-direction: column; gap: 10px; }
   .term-row {
-    display: flex; align-items: center; min-height: 58px; padding: 4px 12px; border-radius: 10px;
-    font-size: 38px; line-height: 52px; font-weight: 600; white-space: pre;
+    display: flex; align-items: center; min-height: 48px; padding: 3px 12px; border-radius: 10px;
+    font-size: 32px; line-height: 44px; font-weight: 600; white-space: pre;
   }
   .term-row.active {
     background: rgba(56, 189, 248, 0.08);
@@ -906,7 +906,9 @@ function renderCodeEditorPane(containerId, lualineId, wsData, t, isTmuxTop) {
       if (isActive) activeCharCount = vis;
       tokHtml = renderSlicedTokens(line.tokens || [], vis);
       if (line.ghost && t >= line.ghost.showAt && t < line.ghost.hideAt) {
-        ghostHtml = `<span class="ghost-text">${esc(line.ghost.text)}</span>`;
+        const fullTxt = (line.tokens || []).map(tk => tk[0]).join('');
+        const suffix = vis < fullTxt.length ? fullTxt.slice(vis) : '';
+        if (suffix) ghostHtml = `<span class="ghost-text">${esc(suffix)}</span>`;
       }
       caretHtml = isActive ? `<span class="bar-caret"></span>` : '';
     }
@@ -923,7 +925,7 @@ function renderCodeEditorPane(containerId, lualineId, wsData, t, isTmuxTop) {
 
     // Floating LSP hover signature tooltip (Workspace 4)
     if (line.lspHover && t >= line.lspHover.showAt && t <= line.lspHover.hideAt) {
-      const topPx = Math.max(8, idx * 58 - 18);
+      const topPx = Math.max(4, idx * 58 - 26);
       html += `
         <div class="lsp-hover" style="top:${topPx}px;left:110px;">
           ▾ <span class="lh-fn">${esc(line.lspHover.sig)}</span>: <span class="lh-type">${esc(line.lspHover.ret)}</span>
@@ -1042,8 +1044,9 @@ window.loadSong = function(config) {
   // WS3 & WS4 static headers
   const fn = (config.ui && config.ui.fileName) || 'lyrics.ts';
   const funcName = (config.ui && config.ui.functionName) || 'chorus';
+  const funcSig = (config.ui && config.ui.functionSig) || `${funcName}()`;
   document.getElementById('ws3-tab1').textContent = `TS ${fn}`;
-  document.getElementById('ws3-bc').innerHTML = `src &gt; <span style="color:#f8fafc">${esc(fn)}</span> &gt; <span style="color:#38bdf8">f ${esc(funcName)}(you: Story)</span>`;
+  document.getElementById('ws3-bc').innerHTML = `src &gt; <span style="color:#f8fafc">${esc(fn)}</span> &gt; <span style="color:#38bdf8">f ${esc(funcSig)}</span>`;
   document.getElementById('ws4-bc').innerHTML = `<span style="color:#f8fafc">${esc(fn)}</span> · <span style="color:#c084fc">${esc(funcName)}</span>`;
 
   // WS4 spotify_player TUI
